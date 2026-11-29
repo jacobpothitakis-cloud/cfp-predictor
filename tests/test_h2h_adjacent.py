@@ -37,6 +37,12 @@ def test_only_the_top_25_and_batched_draws():
     assert (out[0] == out[1]).all()
 
 
+def test_a_chain_is_reversed():
+    # sitting 0, 1, 2 with 1 beating 0 and 2 beating 1, all 8-4: becomes 2, 1, 0
+    out = h2h_adjacent_swaps(np.array([0, 1, 2, 3]), _h2h(4, [(1, 0), (2, 1)]), np.array([4, 4, 4, 4]))
+    assert out.tolist() == [2, 1, 0, 3]
+
+
 def test_a_cycle_does_not_loop():
     # 0 beat 1, 1 beat 2, 2 beat 0, all with the same record
     out = h2h_adjacent_swaps(np.array([0, 1, 2]), _h2h(3, [(0, 1), (1, 2), (2, 0)]), np.array([2, 2, 2]))

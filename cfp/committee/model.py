@@ -23,28 +23,30 @@ from cfp.committee.dataset import ANCHOR_FEATURES, ERA_FEATURES, LEVEL_FEATURES,
 ERA_SCALE = 0.5      # era-deviation columns are shrunk, i.e. penalised harder than the base weights
 RECENCY = 0.90       # per-season sample-weight decay
 SEASON_BOOST = 6.0   # extra sample weight on rankings already released in the season being predicted
-# Weekly model only: when two teams sit next to each other in the predicted top 25 with the same number of
-# losses and the lower one won their game, swap them. The committee put such a winner ahead in 91% of 138
-# adjacent cases, 2014-2026. Wider versions (within 2, 3 or 5 places) made the backtest worse.
+# Weekly model only: when a team sits directly below a team with the same number of losses that it beat, they
+# swap; a chain (C beat B, B beat A, sitting A, B, C) is reversed whole. The committee put such a winner ahead in
+# 91% of 138 adjacent same-record cases, 2014-2026. Wider versions (within 2, 3 or 5 places) made the backtest worse.
 H2H_ADJACENT = True
 
 
-def h2h_adjacent_swaps(orders: np.ndarray, h2h: np.ndarray, losses: np.ndarray, top: int = 25,
-                       passes: int = 3) -> np.ndarray:
+def h2h_adjacent_swaps(orders: np.ndarray, h2h: np.ndarray, losses: np.ndarray, top: int = 25) -> np.ndarray:
     """orders: (..., m) candidate positions best-first. h2h[i, j] > 0 if candidate i beat j.
-    losses: (m,) losses per candidate. Returns the orders with same-record head-to-head neighbours swapped."""
+    losses: (m,) losses per candidate. Within the top `top`, each run of neighbours where every team has the
+    same losses as, and beat, the team directly above it is reversed."""
     o = np.array(orders, copy=True)
     flat = o.reshape(-1, o.shape[-1])
-    for _ in range(passes):
-        changed = False
-        for i in range(min(top, flat.shape[1]) - 1):
-            a, b = flat[:, i], flat[:, i + 1]
-            sw = (losses[a] == losses[b]) & (h2h[b, a] > 0)
-            if sw.any():
-                flat[sw, i], flat[sw, i + 1] = b[sw], a[sw]
-                changed = True
-        if not changed:
-            break
+    k = min(top, flat.shape[1])
+    for row in flat:
+        i = 0
+        while i < k - 1:
+            j = i
+            while j + 1 < k and losses[row[j]] == losses[row[j + 1]] and h2h[row[j + 1], row[j]] > 0:
+                j += 1
+            if j > i:
+                row[i:j + 1] = row[i:j + 1][::-1].copy()
+                i = j + 1
+            else:
+                i += 1
     return flat.reshape(o.shape)
 # Walk-forward test, 2014-2025, predicting each ranking from the second on with the season's earlier rankings in
 # the training set: mean error 1.111 at weight 1, 1.075 at 3, 1.059 at 6, 1.060 at 10, 1.057 at 20; better than

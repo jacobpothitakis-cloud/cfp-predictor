@@ -143,6 +143,11 @@ conferences, a team's own AD), all the CFBD strength and efficiency inputs, and 
 Added Nov 16: when two ranked teams have not lost since the last ranking, the close-call step now favours the one
 the committee had ahead (walk-forward 1.10 to 1.05 places, better in 9 of 12 seasons; leave-one-season-out 1.21 to
 1.12, so the first row of the table above now reads 1.12, 73%, 96%).
+Added Nov 29: when a team sits directly below a same-record team it beat, the weekly model swaps them, and a
+chain (C beat B, B beat A, sitting A, B, C) is reversed whole. The committee put such a winner ahead in 91% of 138
+adjacent same-record cases since 2014. On the stored leave-one-season-out predictions it moves the average miss
+from 1.112 to 1.099 (better in 6 seasons, worse in 1); applying it to teams two, three or five places apart made
+it worse. The production-style walk-forward test of this rule has not been run yet.
 Full write-up: `reports/model_review_2026-11.md`. The committee roster by season is `data/committee_roster.csv`.
 
 ## Every assumption and proxy
