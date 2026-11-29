@@ -22,7 +22,7 @@ from cfp.committee.model import Ensemble, LambdaCommittee, PairwiseCommittee
 
 _RELS: list | None = None
 DEFAULTS = {"season_boost": None, "recency": None, "era_scale": None, "C": 0.3, "w_pair": bt.PRIMARY_W_PAIR, "exclude": (),
-            "lambda": True, "variant": "full", "lam_params": None, "extra": ()}
+            "lambda": True, "variant": "full", "lam_params": None, "extra": (), "h2h_adjacent": None}
 
 
 def _season(args) -> list[dict]:
@@ -34,6 +34,8 @@ def _season(args) -> list[dict]:
         model.RECENCY = float(c["recency"])
     if c["era_scale"] is not None:
         model.ERA_SCALE = float(c["era_scale"])
+    if c["h2h_adjacent"] is not None:
+        model.H2H_ADJACENT = bool(c["h2h_adjacent"])
     rels = _RELS
     other = [r for r in rels if r.season != S]
     cur = sorted([r for r in rels if r.season == S], key=lambda r: r.release_no)

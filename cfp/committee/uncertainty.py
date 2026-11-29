@@ -26,7 +26,11 @@ def sample_orders(model, rel: Release, sigma: float, n: int = 2000, seed: int = 
                        None if po is None else po[None])
     else:
         b = draws
-    return np.argsort(-b, axis=1, kind="stable")
+    o = np.argsort(-b, axis=1, kind="stable")
+    from cfp.committee import model as _m
+    if _m.H2H_ADJACENT and getattr(pair, "variant", "") == "full":
+        o = _m.h2h_adjacent_swaps(o, rel.pw["h2h"], rel.raw["losses"].to_numpy()[rel.cand])
+    return o
 
 
 def rank_distribution(model, rel: Release, sigma: float, n: int = 2000, seed: int = 0,

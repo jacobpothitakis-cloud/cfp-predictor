@@ -23,6 +23,29 @@ from cfp.committee.dataset import ANCHOR_FEATURES, ERA_FEATURES, LEVEL_FEATURES,
 ERA_SCALE = 0.5      # era-deviation columns are shrunk, i.e. penalised harder than the base weights
 RECENCY = 0.90       # per-season sample-weight decay
 SEASON_BOOST = 6.0   # extra sample weight on rankings already released in the season being predicted
+# Weekly model only: when two teams sit next to each other in the predicted top 25 with the same number of
+# losses and the lower one won their game, swap them. The committee put such a winner ahead in 91% of 138
+# adjacent cases, 2014-2026. Wider versions (within 2, 3 or 5 places) made the backtest worse.
+H2H_ADJACENT = True
+
+
+def h2h_adjacent_swaps(orders: np.ndarray, h2h: np.ndarray, losses: np.ndarray, top: int = 25,
+                       passes: int = 3) -> np.ndarray:
+    """orders: (..., m) candidate positions best-first. h2h[i, j] > 0 if candidate i beat j.
+    losses: (m,) losses per candidate. Returns the orders with same-record head-to-head neighbours swapped."""
+    o = np.array(orders, copy=True)
+    flat = o.reshape(-1, o.shape[-1])
+    for _ in range(passes):
+        changed = False
+        for i in range(min(top, flat.shape[1]) - 1):
+            a, b = flat[:, i], flat[:, i + 1]
+            sw = (losses[a] == losses[b]) & (h2h[b, a] > 0)
+            if sw.any():
+                flat[sw, i], flat[sw, i + 1] = b[sw], a[sw]
+                changed = True
+        if not changed:
+            break
+    return flat.reshape(o.shape)
 # Walk-forward test, 2014-2025, predicting each ranking from the second on with the season's earlier rankings in
 # the training set: mean error 1.111 at weight 1, 1.075 at 3, 1.059 at 6, 1.060 at 10, 1.057 at 20; better than
 # weight 1 in 10 of 12 seasons at 6. Each committee has its own leanings and its first rankings reveal them.
@@ -172,7 +195,10 @@ class PairwiseCommittee:
         """Team indices, best first, over all FBS teams (candidates by Borda, the rest by raw score)."""
         s = self.score(rel) if extra_score is None else extra_score
         b = self.borda(s[rel.cand], rel.pw["h2h"], rel.pw["common"], rel.pw["n_common"], rel.pw.get("prev_order"))
-        top = rel.cand[np.argsort(-b, kind="stable")]
+        co = np.argsort(-b, kind="stable")
+        if H2H_ADJACENT and self.variant == "full":
+            co = h2h_adjacent_swaps(co, rel.pw["h2h"], rel.raw["losses"].to_numpy()[rel.cand])
+        top = rel.cand[co]
         rest = np.setdiff1d(np.arange(len(s)), rel.cand)
         return np.concatenate([top, rest[np.argsort(-s[rest], kind="stable")]])
 
