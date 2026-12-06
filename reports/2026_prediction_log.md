@@ -2,11 +2,11 @@
 
 Each prediction below was stored before the committee released that ranking, then scored against it. The AP poll is the one that was current when the prediction was made. A team a source did not list counts as rank 31.
 
-Season to date: 3 scored release(s), mean absolute error 1.36 (AP poll 1.93).
+Season to date: 4 scored release(s), mean absolute error 1.20 (AP poll 1.88).
 
 ## Release 1 (2026-11-03)
 
-No pre-release prediction was stored (the project did not exist yet, or `cfp predict` was not run that week). A retrospective out-of-sample prediction for it is in `reports/backtest_report.md`, section 8.
+No prediction was stored before this ranking came out: the project did not exist yet. A retrospective out-of-sample prediction for it is in `reports/backtest_report.md`, section 8.
 
 ## Release 2 (2026-11-10)
 
@@ -57,8 +57,8 @@ Biggest misses:
 - Indiana (8-1): actual 9, predicted 4, 5 too high (AP 6, previous committee rank 4; did not play).
 - Ole Miss (6-3): actual 19, predicted 15, 4 too high (AP 19, previous committee rank 10; lost to Georgia 7-42).
 - Alabama (7-2): actual 3, predicted 6, 3 too low (AP 7, previous committee rank 5; beat LSU 31-13 (away)).
-- South Carolina (6-3): actual 17, predicted 20, 3 too low (AP 20, previous committee rank 21; beat Texas A&M 17-9).
 - Houston (7-2): actual 14, predicted 17, 3 too low (AP 14, previous committee rank 17; beat Cincinnati 31-24).
+- South Carolina (6-3): actual 17, predicted 20, 3 too low (AP 20, previous committee rank 21; beat Texas A&M 17-9).
 
 ## Release 3 (2026-11-17)
 
@@ -157,3 +157,52 @@ Biggest misses:
 
 - Nebraska (7-4): actual 25, predicted 30, 5 too low (AP NR, previous committee rank NR; beat Ohio State 31-28).
 - Washington (7-4): actual 24, predicted 28, 4 too low (AP NR, previous committee rank NR; beat Indiana 27-24).
+
+## Release 5 (2026-12-01)
+
+Prediction made 2026-11-29 19:58 UTC; AP poll dated 2026-11-29.
+
+| | Model | AP poll |
+|---|---|---|
+| Mean absolute error (places) | 0.72 | 1.72 |
+| Within one spot | 88% | 56% |
+| Within two spots | 88% | 80% |
+| Top 4 | 4/4 | 3/4 |
+| Top 12 | 12/12 | 12/12 |
+| Closer on (teams) | 16 | 1 |
+
+Last week's committee ranking left unchanged: 2.40. The model's stated 80% range held the actual rank for 92% of teams.
+
+| Team | Actual | Model | Error | AP | AP error | That week |
+|---|---|---|---|---|---|---|
+| Georgia | 1 | 1 | +0 | 1 | +0 | beat Georgia Tech 63-0 |
+| Utah | 2 | 2 | +0 | 2 | +0 | beat West Virginia 52-28 |
+| Texas | 3 | 3 | +0 | 5 | +2 | beat Texas A&M 16-6 (away) |
+| Notre Dame | 4 | 4 | +0 | 3 | -1 | beat Syracuse 52-17 (away) |
+| Tennessee | 5 | 5 | +0 | 6 | +1 | beat Vanderbilt 26-12 (away) |
+| Miami | 6 | 6 | +0 | 4 | -2 | beat Boston College 45-11 |
+| Wake Forest | 7 | 7 | +0 | 7 | +0 | beat Duke 31-7 |
+| BYU | 8 | 8 | +0 | 9 | +1 | beat Cincinnati 42-10 |
+| Texas Tech | 9 | 9 | +0 | 8 | -1 | beat TCU 48-27 |
+| Iowa | 10 | 10 | +0 | 11 | +1 | beat Nebraska 31-7 |
+| Indiana | 11 | 11 | +0 | 10 | -1 | beat Purdue 41-14 |
+| USC | 12 | 12 | +0 | 12 | +0 | beat UCLA 45-10 (away) |
+| Alabama | 13 | 13 | +0 | 13 | +0 | lost to Auburn 23-30 |
+| UCLA | 14 | 14 | +0 | 15 | +1 | lost to USC 10-45 |
+| Oklahoma | 15 | 16 | +1 | 17 | +2 | beat Missouri 34-31 (away) |
+| Arizona | 16 | 15 | -1 | 14 | -2 | beat Arizona State 42-21 |
+| Oregon | 17 | 20 | +3 | 21 | +4 | lost to Washington 27-33 |
+| Houston | 18 | 17 | -1 | 16 | -2 | beat Baylor 30-27 |
+| Florida | 19 | 18 | -1 | 18 | -1 | beat Florida State 26-10 (away) |
+| Ohio State | 20 | 21 | +1 | 20 | +0 | beat Michigan 45-0 |
+| Ole Miss | 21 | 22 | +1 | 24 | +3 | beat Mississippi State 41-17 |
+| Washington | 22 | 19 | -3 | 19 | -3 | beat Oregon 33-27 (away) |
+| Auburn | 23 | 23 | +0 | 25 | +2 | beat Alabama 30-23 (away) |
+| Kentucky | 24 | 24 | +0 | NR | +7 | beat Louisville 24-21 |
+| Wisconsin | 25 | NR | +6 | NR | +6 | beat Minnesota 28-5 |
+
+Biggest misses:
+
+- Wisconsin (8-4): actual 25, predicted NR, 6 too low (AP NR, previous committee rank NR; beat Minnesota 28-5).
+- Oregon (8-4): actual 17, predicted 20, 3 too low (AP 21, previous committee rank 12; lost to Washington 27-33).
+- Washington (8-4): actual 22, predicted 19, 3 too high (AP 19, previous committee rank 24; beat Oregon 33-27 (away)).

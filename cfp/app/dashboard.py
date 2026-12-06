@@ -17,7 +17,7 @@ import yaml  # noqa: E402
 from cfp.config import DATA as DATA_DIR  # noqa: E402
 from cfp.config import REPORTS  # noqa: E402
 from cfp.pipeline import OUT, load_outputs  # noqa: E402
-from cfp.predict import QF_DATE, bowl_paths, game_log  # noqa: E402
+from cfp.predict import QF_DATE, SELECTION_DAY, bowl_paths, game_log  # noqa: E402
 from cfp.ratings.model import RatingParams  # noqa: E402
 
 st.set_page_config(page_title="CFP Committee Predictor", page_icon="🏈", layout="wide")
@@ -276,8 +276,12 @@ with tabs[0]:
 
 # ----------------------------------------------------------------------------- bracket
 with tabs[1]:
-    section("The bracket if the season ended today",
-            "Predicted ranking, with each conference's current leader standing in as champion. Which bowl each of the top three seeds picks is our assumption.")
+    if pred.is_final:
+        section("Projected Selection Day bracket",
+                "The predicted final ranking with the actual conference champions. Which bowl each of the top three seeds picks is our assumption.")
+    else:
+        section("The bracket if the season ended today",
+                "Predicted ranking, with each conference's current leader standing in as champion. Which bowl each of the top three seeds picks is our assumption.")
     if field_names:
         seeds = fld.seeds
         bowls = bowl_paths(seeds, S)
@@ -304,7 +308,8 @@ with tabs[1]:
         st.write("")
         with st.expander("Poster version", expanded=True):
             poster({k + 1: {"name": S.names[t_], "team_id": int(S.team_ids[t_])} for k, t_ in enumerate(seeds)}, bowls,
-                   subtitle=f"If the season ended today · ranking #{pred.release_no} prediction", footer="Predicted committee ranking and 2026 seeding rules")
+                   subtitle=("Selection Day projection · " + pd.Timestamp(pred.release_date).strftime("%b %-d, %Y")) if pred.is_final
+                   else f"If the season ended today · ranking #{pred.release_no} prediction", footer="Predicted committee ranking and 2026 seeding rules")
         a, b = st.columns(2)
         with a:
             section("Automatic bids")
@@ -332,7 +337,10 @@ with tabs[1]:
 
 # ----------------------------------------------------------------------------- odds
 with tabs[2]:
-    section("Chance of making the 12-team field", f"From {sim.n_sims:,} simulated seasons: every remaining game, conference race and title game, then the committee's final ranking.")
+    section("Chance of making the 12-team field",
+            f"Every game is played, so these come from {sim.n_sims:,} simulated committee rankings: the spread is the committee's judgment alone."
+            if pred.is_final else
+            f"From {sim.n_sims:,} simulated seasons: every remaining game, conference race and title game, then the committee's final ranking.")
     t = sim.teams[sim.teams.p_field >= 0.02].copy()
     t["status"] = np.where(t.p_field >= 0.75, "Likely in", np.where(t.p_field >= 0.25, "On the bubble", "Long shot"))
     chart = alt.Chart(t).mark_bar(cornerRadiusTopRight=4, cornerRadiusBottomRight=4).encode(
@@ -359,7 +367,10 @@ with tabs[2]:
     a, b = st.columns(2)
     with a:
         section("Games that matter most", "How much the playoff picture changes depending on who wins.")
-        if len(sim.games):
+        if not len(sim.games):
+            st.markdown('<div class="note">Every game that counts has been played. Army–Navy (Dec 12) comes after Selection Day and does not count.</div>',
+                        unsafe_allow_html=True)
+        else:
             g = sim.games.head(12)
             st.dataframe(pd.DataFrame({"Game": g.game, "Date": pd.to_datetime(g.date).dt.strftime("%b %-d"),
                                        "Home win": g.p_home_win * 100, "Impact": g.expected_impact.round(2),
@@ -367,12 +378,22 @@ with tabs[2]:
                          hide_index=True, use_container_width=True,
                          column_config={"Home win": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100)})
     with b:
-        section("Most likely conference title games", "Top seed listed first.")
-        tg = sim.title_games.copy()
-        tg = tg.loc[tg.groupby("conf")["p"].idxmax()].sort_values("p", ascending=False)
-        st.dataframe(pd.DataFrame({"Conference": [CONF.get(c, c) for c in tg.conf], "Matchup": tg.matchup, "Chance": tg.p * 100,
-                                   "Site": tg.site}), hide_index=True, use_container_width=True,
-                     column_config={"Chance": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100)})
+        if pred.is_final:
+            section("Conference title games", "Final results.")
+            cg_ = data.games()
+            cg_ = cg_[(cg_.season == S.season) & cg_.is_conf_champ & cg_.completed].copy()
+            win_h = cg_.home_pts > cg_.away_pts
+            st.dataframe(pd.DataFrame({"Conference": [CONF.get(c, c) for c in cg_.home_conf],
+                                       "Champion": np.where(win_h, cg_.home_team, cg_.away_team),
+                                       "Score": [f"{int(max(a_, b_))}–{int(min(a_, b_))}" for a_, b_ in zip(cg_.home_pts, cg_.away_pts)],
+                                       "Beat": np.where(win_h, cg_.away_team, cg_.home_team)}), hide_index=True, use_container_width=True)
+        else:
+            section("Most likely conference title games", "Top seed listed first.")
+            tg = sim.title_games.copy()
+            tg = tg.loc[tg.groupby("conf")["p"].idxmax()].sort_values("p", ascending=False)
+            st.dataframe(pd.DataFrame({"Conference": [CONF.get(c, c) for c in tg.conf], "Matchup": tg.matchup, "Chance": tg.p * 100,
+                                       "Site": tg.site}), hide_index=True, use_container_width=True,
+                         column_config={"Chance": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100)})
 
 # ----------------------------------------------------------------------------- teams
 with tabs[3]:
@@ -442,10 +463,16 @@ with tabs[3]:
         st.dataframe(pd.DataFrame(facts, columns=["Measure", "Value"]), hide_index=True, use_container_width=True, height=38 * len(facts) + 40)
         if len(srow):
             r = srow.iloc[0]
-            section("What they need")
-            st.markdown(f"- **Win out** ({pct(r.p_win_out)} likely): in the field {pct(r.field_if_win_out)} of the time\n"
-                        f"- **One more loss**: in {pct(r.field_if_one_more_loss)} of the time\n"
-                        f"- **Win their conference**: {pct(r.p_conf_champ)}")
+            if int(r.remaining_games) == 0:
+                section("Where they stand")
+                st.markdown(f"Season complete. In the field in {pct(r.p_field)} of simulated committee rankings"
+                            + (f", hosting a first-round game in {pct(r.p_host)}" if r.p_host >= 0.005 else "")
+                            + (f", with a first-round bye in {pct(r.p_bye)}" if r.p_bye >= 0.005 else "") + ".")
+            else:
+                section("What they need")
+                st.markdown(f"- **Win out** ({pct(r.p_win_out)} likely): in the field {pct(r.field_if_win_out)} of the time\n"
+                            f"- **One more loss**: in {pct(r.field_if_one_more_loss)} of the time\n"
+                            f"- **Win their conference**: {pct(r.p_conf_champ)}")
             sw = sim.swing[sim.swing.team == nm].head(5) if len(sim.swing) else []
             if len(sw):
                 section("Games that swing their odds")
@@ -462,62 +489,68 @@ with tabs[4]:
     for g in np.argsort(fut.day):
         if fut.gh[g] < n and fut.ga[g] < n and not fut.ccg[g]:
             day = pd.Timestamp(f"{S.season}-08-01") + pd.Timedelta(days=float(fut.day[g]) - 0.34)
+            if S.season in SELECTION_DAY and day.normalize() >= pd.Timestamp(SELECTION_DAY[S.season]):
+                continue                                           # Army-Navy and anything else after Selection Day
             opts.append((f"{day.strftime('%b %-d')} · {S.names[fut.ga[g]]} at {S.names[fut.gh[g]]}", S.names[fut.gh[g]], S.names[fut.ga[g]]))
-    interesting = set(sim.teams[sim.teams.p_field >= 0.02].team)
-    only = st.toggle("Only show games involving playoff contenders", True)
-    shown = [o for o in opts if (not only) or o[1] in interesting or o[2] in interesting]
-    chosen = st.multiselect("Games to decide", [o[0] for o in shown], placeholder="Choose one or more games")
-    forced = []
-    for lab in chosen:
-        o = next(x for x in shown if x[0] == lab)
-        c1, c2 = st.columns([3, 1])
-        w = c1.radio(lab, [o[1], o[2]], horizontal=True, key="w" + lab)
-        mg = c2.number_input("Winning margin (0 = any)", 0, 70, 0, key="m" + lab)
-        forced.append(Forced(winner=w, loser=o[2] if w == o[1] else o[1], margin=int(mg) or None))
-    contenders = sorted(sim.teams[sim.teams.p_title_game >= 0.03].team)
-    c1, c2 = st.columns(2)
-    tl = c1.multiselect("Loses its conference title game", contenders, placeholder="Optional")
-    tw = c2.multiselect("Wins its conference title game", [c for c in contenders if c not in tl], placeholder="Optional")
-    forced += [Forced(winner=t, title_game=True, wins=False) for t in tl] + [Forced(winner=t, title_game=True, wins=True) for t in tw]
-    ns = st.select_slider("Simulated seasons (more is steadier but slower)", [500, 1000, 2000], 1000)
-    if st.button("Run it", type="primary", disabled=not forced):
-        with st.spinner("Playing out the season..."):
-            w = simulate(n_sims=ns, seed=sim.seed, forced=forced)
-        b = sim.teams.set_index("team")
-        t = w.teams[(w.teams.p_field >= 0.005) | w.teams.team.map(lambda x: b.p_field.get(x, 0) >= 0.02)].copy()
-        t["base"] = t.team.map(b.p_field).fillna(0)
-        t["chg"] = (t.p_field - t.base) * 100
-        section("Result", "Change is against the standard forecast. Small changes (a point or two) are just simulation noise.")
-        st.dataframe(pd.DataFrame({" ": [logo(x) for x in t.team], "Team": t.team, "Make field": t.p_field * 100,
-                                   "Change": t.chg.round(0), "First-round bye": t.p_bye * 100,
-                                   "Typical final rank": t.mean_rank.round(1),
-                                   "Most likely seed": [f"{int(w.seeds.loc[x].idxmax())}" if w.seeds.loc[x].max() > 0 else "" for x in t.team]}),
-                     hide_index=True, use_container_width=True, height=min(38 * len(t) + 40, 760),
-                     column_config={" ": st.column_config.ImageColumn(width="small"),
-                                    "Make field": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100),
-                                    "First-round bye": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100),
-                                    "Change": st.column_config.NumberColumn(format="%+.0f pts")})
-        st.caption("A title-game pick only applies in the seasons where that team reaches its title game.")
+    if not opts:
+        st.info("Every regular-season and conference title game has been played, so there is nothing left to decide. "
+                "The Bracket and Playoff odds tabs show the final projection; What-if comes back next season.")
+    else:
+        interesting = set(sim.teams[sim.teams.p_field >= 0.02].team)
+        only = st.toggle("Only show games involving playoff contenders", True)
+        shown = [o for o in opts if (not only) or o[1] in interesting or o[2] in interesting]
+        chosen = st.multiselect("Games to decide", [o[0] for o in shown], placeholder="Choose one or more games")
+        forced = []
+        for lab in chosen:
+            o = next(x for x in shown if x[0] == lab)
+            c1, c2 = st.columns([3, 1])
+            w = c1.radio(lab, [o[1], o[2]], horizontal=True, key="w" + lab)
+            mg = c2.number_input("Winning margin (0 = any)", 0, 70, 0, key="m" + lab)
+            forced.append(Forced(winner=w, loser=o[2] if w == o[1] else o[1], margin=int(mg) or None))
+        contenders = sorted(sim.teams[sim.teams.p_title_game >= 0.03].team)
+        c1, c2 = st.columns(2)
+        tl = c1.multiselect("Loses its conference title game", contenders, placeholder="Optional")
+        tw = c2.multiselect("Wins its conference title game", [c for c in contenders if c not in tl], placeholder="Optional")
+        forced += [Forced(winner=t, title_game=True, wins=False) for t in tl] + [Forced(winner=t, title_game=True, wins=True) for t in tw]
+        ns = st.select_slider("Simulated seasons (more is steadier but slower)", [500, 1000, 2000], 1000)
+        if st.button("Run it", type="primary", disabled=not forced):
+            with st.spinner("Playing out the season..."):
+                w = simulate(n_sims=ns, seed=sim.seed, forced=forced)
+            b = sim.teams.set_index("team")
+            t = w.teams[(w.teams.p_field >= 0.005) | w.teams.team.map(lambda x: b.p_field.get(x, 0) >= 0.02)].copy()
+            t["base"] = t.team.map(b.p_field).fillna(0)
+            t["chg"] = (t.p_field - t.base) * 100
+            section("Result", "Change is against the standard forecast. Small changes (a point or two) are just simulation noise.")
+            st.dataframe(pd.DataFrame({" ": [logo(x) for x in t.team], "Team": t.team, "Make field": t.p_field * 100,
+                                       "Change": t.chg.round(0), "First-round bye": t.p_bye * 100,
+                                       "Typical final rank": t.mean_rank.round(1),
+                                       "Most likely seed": [f"{int(w.seeds.loc[x].idxmax())}" if w.seeds.loc[x].max() > 0 else "" for x in t.team]}),
+                         hide_index=True, use_container_width=True, height=min(38 * len(t) + 40, 760),
+                         column_config={" ": st.column_config.ImageColumn(width="small"),
+                                        "Make field": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100),
+                                        "First-round bye": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100),
+                                        "Change": st.column_config.NumberColumn(format="%+.0f pts")})
+            st.caption("A title-game pick only applies in the seasons where that team reaches its title game.")
 
-        # ---- the most likely bracket in this scenario, as a poster
-        from scipy.optimize import linear_sum_assignment
-        cand = w.seeds.loc[w.seeds.sum(1).nlargest(12).index]         # the 12 teams most likely to make the field
-        if len(cand) == 12:
-            ri, ci = linear_sum_assignment(-cand.to_numpy())          # then each team in its most likely seed
-            seed_team = {int(cand.columns[j]): cand.index[i] for i, j in zip(ri, ci)}
-            st.write("")
-            section("The playoff in this scenario", "The 12 teams most likely to make the field once your results are applied, each in its most likely seed.")
-            poster({k: {"name": v, "team_id": int(S.team_ids[IDX[v]])} for k, v in seed_team.items()},
-                   bowl_paths([IDX[seed_team[k]] for k in range(1, 13)], S),
-                   subtitle="What-if scenario · " + " · ".join(f"{f_.winner} over {f_.loser}" if f_.loser else
-                                                              f"{f_.winner} {'wins' if f_.wins else 'loses'} title game" for f_ in forced[:3])
-                   + (" · ..." if len(forced) > 3 else ""),
-                   footer=f"Most likely field and seeding from {w.n_sims:,} simulated seasons")
-            wt = w.teams.set_index("team")
-            st.caption("First-round games are at the higher seed's stadium on Dec 18–19. Which bowl each of the top three seeds picks is our assumption. "
-                       "Most likely champion in this scenario: " + ", ".join(f"{t_} {pct(float(v_))}" for t_, v_ in wt.p_champion.nlargest(3).items()) + ".")
-    elif not forced:
-        hint("Choose at least one game or title-game result above to run a scenario.")
+            # ---- the most likely bracket in this scenario, as a poster
+            from scipy.optimize import linear_sum_assignment
+            cand = w.seeds.loc[w.seeds.sum(1).nlargest(12).index]         # the 12 teams most likely to make the field
+            if len(cand) == 12:
+                ri, ci = linear_sum_assignment(-cand.to_numpy())          # then each team in its most likely seed
+                seed_team = {int(cand.columns[j]): cand.index[i] for i, j in zip(ri, ci)}
+                st.write("")
+                section("The playoff in this scenario", "The 12 teams most likely to make the field once your results are applied, each in its most likely seed.")
+                poster({k: {"name": v, "team_id": int(S.team_ids[IDX[v]])} for k, v in seed_team.items()},
+                       bowl_paths([IDX[seed_team[k]] for k in range(1, 13)], S),
+                       subtitle="What-if scenario · " + " · ".join(f"{f_.winner} over {f_.loser}" if f_.loser else
+                                                                  f"{f_.winner} {'wins' if f_.wins else 'loses'} title game" for f_ in forced[:3])
+                       + (" · ..." if len(forced) > 3 else ""),
+                       footer=f"Most likely field and seeding from {w.n_sims:,} simulated seasons")
+                wt = w.teams.set_index("team")
+                st.caption("First-round games are at the higher seed's stadium on Dec 18–19. Which bowl each of the top three seeds picks is our assumption. "
+                           "Most likely champion in this scenario: " + ", ".join(f"{t_} {pct(float(v_))}" for t_, v_ in wt.p_champion.nlargest(3).items()) + ".")
+        elif not forced:
+            hint("Choose at least one game or title-game result above to run a scenario.")
 
 
 # ----------------------------------------------------------------------------- report card
@@ -723,80 +756,102 @@ if FAN:
 committee had them {"No. " + str(last_rank[FAN]) if FAN in last_rank else "unranked"} last week ·
 predicted {"No. " + str(prk) if prk else "unranked"} on {label}</p></div></div>""", unsafe_allow_html=True)
         st.write("")
-        c = st.columns(5)
-        kpi(c[0], "Make the playoff", pct(now["p_field"]), "as things stand today")
-        kpi(c[1], "Home playoff game", pct(now["p_host"]), "finish as a 5–8 seed")
-        kpi(c[2], f"Win {nword}", pct(F["p_win_out"]), "chance it happens")
-        kpi(c[3], "Playoff if they do", pct(wo.get("p_field")), "the whole season comes down to this")
-        kpi(c[4], "Home game if they do", pct(wo.get("p_host")), f"bye {pct(wo.get('p_bye'))} · road game {pct(wo.get('p_road'))}")
+        if not G:
+            # ---- season over: only the committee's decision is left
+            sd_now = now.get("seeds", {})
+            best_seed = max(sd_now, key=sd_now.get) if sd_now and max(sd_now.values()) > 0 else None
+            c = st.columns(5)
+            kpi(c[0], "Final record", f"{int(raw.wins)}–{int(raw.losses)}", f"{int(raw.conf_wins)}–{int(raw.conf_losses)} {CONF.get(S.conf[ti], S.conf[ti])}")
+            kpi(c[1], "Predicted final ranking", f"No. {prk}" if prk else "Unranked",
+                f"likely range {int(prow.low.iloc[0])}–{int(prow.high.iloc[0])}" if prk else "")
+            kpi(c[2], "Make the playoff", pct(now["p_field"]), "the committee decides Sunday")
+            kpi(c[3], "Home playoff game", pct(now["p_host"]), "finish as a 5–8 seed")
+            kpi(c[4], "Most likely seed", f"No. {best_seed}" if best_seed else "Out", pct(sd_now.get(best_seed, 0)) + " of simulated rankings" if best_seed else "")
+            section("Where it stands", "Every game is played. The only thing left to model is how the committee ranks the teams.")
+            lastin_ = at_large[-1] if at_large else ""
+            msg = (f"{FAN}'s season is complete at {int(raw.wins)}–{int(raw.losses)}. The model expects the committee to rank {FAN} "
+                   + (f"No. {prk}" if prk else "outside its top 25")
+                   + (f", which would put {FAN} in the field as an at-large team." if FAN in field_names else
+                      f", outside the field. The last at-large place is projected to go to {lastin_}." if lastin_ else "."))
+            msg += (f" Across {sim.n_sims:,} simulated committee rankings {FAN} makes the playoff {pct(now['p_field'])} of the time "
+                    f"and hosts a first-round game {pct(now['p_host'])} of the time. No results are left that can change that; "
+                    "the uncertainty is the committee's judgment, sized from how far past committees strayed from the model.")
+            st.markdown(f'<div class="step">{msg}</div>', unsafe_allow_html=True)
+        else:
+            c = st.columns(5)
+            kpi(c[0], "Make the playoff", pct(now["p_field"]), "as things stand today")
+            kpi(c[1], "Home playoff game", pct(now["p_host"]), "finish as a 5–8 seed")
+            kpi(c[2], f"Win {nword}", pct(F["p_win_out"]), "chance it happens")
+            kpi(c[3], "Playoff if they do", pct(wo.get("p_field")), "the whole season comes down to this")
+            kpi(c[4], "Home game if they do", pct(wo.get("p_host")), f"bye {pct(wo.get('p_bye'))} · road game {pct(wo.get('p_road'))}")
 
-        # ---- the plan
-        root_all = [r for r in (F["rooting_win_out"] or F["rooting"]) if abs(r["z"]) >= 3]
-        section("What we want to happen", "In order of importance. Every number comes from the 10,000 simulated seasons.")
-        steps = []
-        if G:
-            g0 = G[0]
-            steps.append(f"<b>Beat {g0['opp']}</b> ({when(g0['date'])}, {'home' if g0['home'] else 'away'}). {FAN} wins {pct(g0['p_win'])} of the time. "
-                         f"A win keeps the playoff chance at {pct(g0['if_win'].get('p_field'))}; a loss drops it to {pct(g0['if_lose'].get('p_field'))}.")
-            if k > 1:
-                rest = " and ".join(f"{'beat' if g['home'] else 'win at'} {g['opp']} ({pct(g['p_win'])})" for g in G[1:])
-                one = max((s.get("p_field", 0) for s in F["scenarios"] if s["n_losses"] == 1), default=0)
-                steps.append(f"<b>Then {rest}.</b> " + ("There is no room for a slip: with" if one < 0.1 else "With")
-                             + f" one more loss {FAN} makes the field {pct(one)} of the time at best.")
-            steps.append(f"<b>Win {nword} and the odds flip.</b> {FAN} would finish around No. {wo['median_rank']:.0f} "
-                         f"(usually between {wo['rank_p10']:.0f} and {wo['rank_p90']:.0f}) and make the playoff {pct(wo['p_field'])} of the time, "
-                         f"with a {pct(wo['p_host'])} chance of a home game.")
-        if root_all:
-            names_ = []
-            for r in root_all:
-                loser = r["away"] if r["root_for"] == r["home"] else r["home"]
-                if loser not in names_:
-                    names_.append(loser)
-            steps.append(f"<b>Get help.</b> Even winning out leaves about a {pct(1 - wo['p_field'])} chance of missing. The teams whose losses help most: "
-                         f"{', '.join(names_[:6])}. Details in the rooting guide below.")
-        st.markdown("".join(f'<div class="step"><b class="n">{i}</b>{t}</div>' for i, t in enumerate(steps, 1)), unsafe_allow_html=True)
-
-        a, b = st.columns([1, 1])
-        with a:
+            # ---- the plan
+            root_all = [r for r in (F["rooting_win_out"] or F["rooting"]) if abs(r["z"]) >= 3]
+            section("What we want to happen", "In order of importance. Every number comes from the 10,000 simulated seasons.")
+            steps = []
             if G:
                 g0 = G[0]
-                section(f"This week: {g0['opp']} {'at ' + FAN if g0['home'] else 'hosts ' + FAN}", f"{when(g0['date'])} · the week of the committee's ranking on {label}.")
-                oi = g0["opp_idx"]
-                orow = pred.rel.raw.iloc[oi] if oi < S.n else None
-                wi, lo_ = g0["if_win"], g0["if_lose"]
-                tw = pd.DataFrame({"": ["Playoff chance", "Home playoff game", "Typical final ranking"],
-                                   f"If {FAN} wins ({pct(g0['p_win'])})": [pct(wi.get("p_field")), pct(wi.get("p_host")), f"No. {wi['median_rank']:.0f}"],
-                                   f"If {FAN} loses ({pct(1 - g0['p_win'])})": [pct(lo_.get("p_field")), pct(lo_.get("p_host")), f"No. {lo_['median_rank']:.0f}"]})
-                st.dataframe(tw, hide_index=True, use_container_width=True)
-                bits = []
-                if orow is not None:
-                    bits.append(f"{g0['opp']} comes in {int(orow.wins)}–{int(orow.losses)} with a power rating of {orow.rating:+.1f} points against an average team; "
-                                f"{FAN}'s is {raw.rating:+.1f}.")
-                if prk:
-                    bits.append(f"On {label} the model expects the committee to put {FAN} at No. {prk} (likely range {int(prow.low.iloc[0])}–{int(prow.high.iloc[0])})"
-                                + (f", up from No. {last_rank[FAN]}" if FAN in last_rank and last_rank[FAN] > prk else "") + ".")
-                if wi.get("p_field", 0) - now["p_field"] < 0.1 and lo_.get("p_field", 1) < now["p_field"] / 2:
-                    bits.append("Winning this game does not raise the odds much on its own. It is the game the rest of the plan depends on.")
-                st.markdown(" ".join(bits))
-            section("The games left", "Playoff chance after each result, averaged over everything else that could happen.")
-            st.dataframe(pd.DataFrame({"Date": [when(g["date"]) for g in G], "Game": [vs(g) for g in G],
-                                       "Win chance": [g["p_win"] * 100 for g in G],
-                                       "Playoff if win": [g["if_win"].get("p_field", 0) * 100 for g in G],
-                                       "Playoff if lose": [g["if_lose"].get("p_field", 0) * 100 for g in G]}),
-                         hide_index=True, use_container_width=True,
-                         column_config={c_: st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100)
-                                        for c_ in ("Win chance", "Playoff if win", "Playoff if lose")})
-        with b:
-            section("Every way the rest of the season can go", f"All {2 ** k} combinations of {FAN}'s results.")
-            sc = [s for s in F["scenarios"] if s["n"] > 0]
-            st.dataframe(pd.DataFrame({"Finish": [s["label"] for s in sc], "How likely": [s["share"] * 100 for s in sc],
-                                       "Make playoff": [s["p_field"] * 100 for s in sc], "Home game": [s["p_host"] * 100 for s in sc],
-                                       "Typical final rank": [f"No. {s['median_rank']:.0f}" for s in sc]}),
-                         hide_index=True, use_container_width=True, height=38 * len(sc) + 40,
-                         column_config={c_: st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100)
-                                        for c_ in ("How likely", "Make playoff", "Home game")})
-            st.caption(f"Record before any Big Ten title game. {FAN} reaches that game in {pct(now['p_title_game'])} of seasons "
-                       f"({pct(wo.get('p_title_game'))} if it wins out).")
+                steps.append(f"<b>Beat {g0['opp']}</b> ({when(g0['date'])}, {'home' if g0['home'] else 'away'}). {FAN} wins {pct(g0['p_win'])} of the time. "
+                             f"A win keeps the playoff chance at {pct(g0['if_win'].get('p_field'))}; a loss drops it to {pct(g0['if_lose'].get('p_field'))}.")
+                if k > 1:
+                    rest = " and ".join(f"{'beat' if g['home'] else 'win at'} {g['opp']} ({pct(g['p_win'])})" for g in G[1:])
+                    one = max((s.get("p_field", 0) for s in F["scenarios"] if s["n_losses"] == 1), default=0)
+                    steps.append(f"<b>Then {rest}.</b> " + ("There is no room for a slip: with" if one < 0.1 else "With")
+                                 + f" one more loss {FAN} makes the field {pct(one)} of the time at best.")
+                steps.append(f"<b>Win {nword} and the odds flip.</b> {FAN} would finish around No. {wo['median_rank']:.0f} "
+                             f"(usually between {wo['rank_p10']:.0f} and {wo['rank_p90']:.0f}) and make the playoff {pct(wo['p_field'])} of the time, "
+                             f"with a {pct(wo['p_host'])} chance of a home game.")
+            if root_all:
+                names_ = []
+                for r in root_all:
+                    loser = r["away"] if r["root_for"] == r["home"] else r["home"]
+                    if loser not in names_:
+                        names_.append(loser)
+                steps.append(f"<b>Get help.</b> Even winning out leaves about a {pct(1 - wo['p_field'])} chance of missing. The teams whose losses help most: "
+                             f"{', '.join(names_[:6])}. Details in the rooting guide below.")
+            st.markdown("".join(f'<div class="step"><b class="n">{i}</b>{t}</div>' for i, t in enumerate(steps, 1)), unsafe_allow_html=True)
+
+            a, b = st.columns([1, 1])
+            with a:
+                if G:
+                    g0 = G[0]
+                    section(f"This week: {g0['opp']} {'at ' + FAN if g0['home'] else 'hosts ' + FAN}", f"{when(g0['date'])} · the week of the committee's ranking on {label}.")
+                    oi = g0["opp_idx"]
+                    orow = pred.rel.raw.iloc[oi] if oi < S.n else None
+                    wi, lo_ = g0["if_win"], g0["if_lose"]
+                    tw = pd.DataFrame({"": ["Playoff chance", "Home playoff game", "Typical final ranking"],
+                                       f"If {FAN} wins ({pct(g0['p_win'])})": [pct(wi.get("p_field")), pct(wi.get("p_host")), f"No. {wi['median_rank']:.0f}"],
+                                       f"If {FAN} loses ({pct(1 - g0['p_win'])})": [pct(lo_.get("p_field")), pct(lo_.get("p_host")), f"No. {lo_['median_rank']:.0f}"]})
+                    st.dataframe(tw, hide_index=True, use_container_width=True)
+                    bits = []
+                    if orow is not None:
+                        bits.append(f"{g0['opp']} comes in {int(orow.wins)}–{int(orow.losses)} with a power rating of {orow.rating:+.1f} points against an average team; "
+                                    f"{FAN}'s is {raw.rating:+.1f}.")
+                    if prk:
+                        bits.append(f"On {label} the model expects the committee to put {FAN} at No. {prk} (likely range {int(prow.low.iloc[0])}–{int(prow.high.iloc[0])})"
+                                    + (f", up from No. {last_rank[FAN]}" if FAN in last_rank and last_rank[FAN] > prk else "") + ".")
+                    if wi.get("p_field", 0) - now["p_field"] < 0.1 and lo_.get("p_field", 1) < now["p_field"] / 2:
+                        bits.append("Winning this game does not raise the odds much on its own. It is the game the rest of the plan depends on.")
+                    st.markdown(" ".join(bits))
+                section("The games left", "Playoff chance after each result, averaged over everything else that could happen.")
+                st.dataframe(pd.DataFrame({"Date": [when(g["date"]) for g in G], "Game": [vs(g) for g in G],
+                                           "Win chance": [g["p_win"] * 100 for g in G],
+                                           "Playoff if win": [g["if_win"].get("p_field", 0) * 100 for g in G],
+                                           "Playoff if lose": [g["if_lose"].get("p_field", 0) * 100 for g in G]}),
+                             hide_index=True, use_container_width=True,
+                             column_config={c_: st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100)
+                                            for c_ in ("Win chance", "Playoff if win", "Playoff if lose")})
+            with b:
+                section("Every way the rest of the season can go", f"All {2 ** k} combinations of {FAN}'s results.")
+                sc = [s for s in F["scenarios"] if s["n"] > 0]
+                st.dataframe(pd.DataFrame({"Finish": [s["label"] for s in sc], "How likely": [s["share"] * 100 for s in sc],
+                                           "Make playoff": [s["p_field"] * 100 for s in sc], "Home game": [s["p_host"] * 100 for s in sc],
+                                           "Typical final rank": [f"No. {s['median_rank']:.0f}" for s in sc]}),
+                             hide_index=True, use_container_width=True, height=38 * len(sc) + 40,
+                             column_config={c_: st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100)
+                                            for c_ in ("How likely", "Make playoff", "Home game")})
+                st.caption(f"Record before any Big Ten title game. {FAN} reaches that game in {pct(now['p_title_game'])} of seasons "
+                           f"({pct(wo.get('p_title_game'))} if it wins out).")
 
         # ---- home game
         section("A playoff game at home",
@@ -806,7 +861,8 @@ predicted {"No. " + str(prk) if prk else "unranked"} on {label}</p></div></div>"
         with a:
             sd = pd.DataFrame([{"Seed": s_, "Chance": v * 100, "Case": lab_,
                                 "Kind": "Bye" if s_ <= 4 else "Home game" if s_ <= 8 else "Road game"}
-                               for lab_, d in (("As things stand", now["seeds"]), (f"If {FAN} wins {nword}", wo.get("seeds", {})))
+                               for lab_, d in ((("As things stand", now["seeds"]), (f"If {FAN} wins {nword}", wo.get("seeds", {}))) if G
+                                                else (("Selection Day", now["seeds"]),))
                                for s_, v in d.items()])
             ch = alt.Chart(sd).mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
                 x=alt.X("Seed:O", axis=alt.Axis(labelAngle=0, title="Playoff seed")),
@@ -814,12 +870,15 @@ predicted {"No. " + str(prk) if prk else "unranked"} on {label}</p></div></div>"
                 color=alt.Color("Kind:N", scale=alt.Scale(domain=["Bye", "Home game", "Road game"], range=[NAVY, "#e0a800", GREY]),
                                 legend=alt.Legend(orient="top", title=None)),
                 tooltip=["Case", "Seed", alt.Tooltip("Chance:Q", format=".1f"), "Kind"],
-            ).properties(height=210).facet(column=alt.Column("Case:N", title=None, sort=["As things stand"]))
+            ).properties(height=210).facet(column=alt.Column("Case:N", title=None, sort=["As things stand", "Selection Day"]))
             st.altair_chart(ch.resolve_scale(y="shared").configure_view(strokeWidth=0), use_container_width=True)
         with b:
             m = st.columns(2)
-            m[0].metric("Home game today", pct(now["p_host"]))
-            m[1].metric(f"If {FAN} wins out", pct(wo.get("p_host")))
+            m[0].metric("Home game" if not G else "Home game today", pct(now["p_host"]))
+            if G:
+                m[1].metric(f"If {FAN} wins out", pct(wo.get("p_host")))
+            else:
+                m[1].metric("Road playoff game", pct(now.get("p_road")))
             ho = F["host_opponents"]
             if ho:
                 st.markdown("**Most likely visitors** (share of the seasons where " + FAN + " hosts): "
@@ -828,7 +887,7 @@ predicted {"No. " + str(prk) if prk else "unranked"} on {label}</p></div></div>"
             if ro:
                 st.markdown("**If it is a road game instead**, the most likely trips: " + ", ".join(f"{o['team']} {pct(o['share'])}" for o in ro[:5]) + ".")
             short = int(wo["median_rank"]) - 8
-            if short > 0:
+            if G and short > 0:
                 st.markdown(f"Winning out puts {FAN} at No. {wo['median_rank']:.0f} on a typical run, {short} spot{'s' if short > 1 else ''} short of "
                             f"hosting, so the home game also needs teams above to lose.")
 
@@ -837,7 +896,7 @@ predicted {"No. " + str(prk) if prk else "unranked"} on {label}</p></div></div>"
             lastin_rank = int(tbl[tbl.team == at_large[-1]]["rank"].iloc[0]) if at_large else 12
             lo_r, hi_r = min(lastin_rank, prk) - 3, prk + 3
             near = tbl[(tbl["rank"] >= lo_r) & (tbl["rank"] <= hi_r)]
-            gl = sim.games.set_index("game")
+            gl = sim.games.set_index("game") if len(sim.games) else pd.DataFrame({"p_home_win": pd.Series(dtype=float)})
             fut = S.future
             def nxt(i: int) -> tuple[str, float]:
                 rows = [g for g in np.argsort(fut.day) if i in (fut.gh[g], fut.ga[g]) and not fut.ccg[g]]
@@ -850,50 +909,55 @@ predicted {"No. " + str(prk) if prk else "unranked"} on {label}</p></div></div>"
                 day = pd.Timestamp(f"{S.season}-08-01") + pd.Timedelta(days=float(fut.day[g]) - 0.34)
                 return f"{day.strftime('%b %-d')} {'vs ' + an if h == i else 'at ' + hn}", (ph if h == i else 1 - ph) * 100
             sb = sim.teams.set_index("team")
-            section("Who is in the way", f"The teams around {FAN} in the predicted ranking. The last at-large place today belongs to {at_large[-1]} "
-                                         f"(No. {lastin_rank}); {FAN} has to pass {max(prk - lastin_rank, 0)} teams or see them fall.")
+            if G:
+                section("Who is in the way", f"The teams around {FAN} in the predicted ranking. The last at-large place today belongs to {at_large[-1]} "
+                                             f"(No. {lastin_rank}); {FAN} has to pass {max(prk - lastin_rank, 0)} teams or see them fall.")
+            else:
+                section("Around the cut line", f"The teams near {FAN} in the predicted final ranking. The last at-large place is projected to go to "
+                                               f"{at_large[-1]} (No. {lastin_rank}).")
             nx = [nxt(IDX[t_]) for t_ in near.team]
             st.dataframe(pd.DataFrame({" ": [logo(t_) for t_ in near.team], "Predicted": near["rank"].to_numpy(), "Team": near.team.to_numpy(),
                                        "Record": near.record.to_numpy(),
                                        "Status today": ["In the field" if t_ in field_names else "◀ " + FAN if t_ == FAN else "Out" for t_ in near.team],
                                        "Playoff chance": [float(sb.p_field.get(t_, 0)) * 100 for t_ in near.team],
-                                       "Next game": [x[0] for x in nx], "Chance they win it": [x[1] for x in nx]}),
+                                       **({"Next game": [x[0] for x in nx], "Chance they win it": [x[1] for x in nx]} if G else {})}),
                          hide_index=True, use_container_width=True, height=38 * len(near) + 40,
                          column_config={" ": st.column_config.ImageColumn(width="small"),
                                         "Playoff chance": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100),
                                         "Chance they win it": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100)})
 
-        # ---- rooting guide
-        def guide(rows: list[dict], what: str) -> None:
-            if not rows:
-                hint("Nothing clears the noise threshold.")
-                return
-            st.dataframe(pd.DataFrame({"Date": [when(r["date"]) for r in rows], "Game": [r["game"] for r in rows],
-                                       "Root for": [r["root_for"] for r in rows], "Chance it happens": [r["p_root"] * 100 for r in rows],
-                                       f"{what} if it does": [max(r["if_home"], r["if_away"]) * 100 for r in rows],
-                                       "If it does not": [min(r["if_home"], r["if_away"]) * 100 for r in rows],
-                                       "Worth": [abs(r["swing"]) * 100 for r in rows]}),
-                         hide_index=True, use_container_width=True, height=38 * len(rows) + 40,
-                         column_config={"Chance it happens": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100),
-                                        f"{what} if it does": st.column_config.NumberColumn(format="%.0f%%"),
-                                        "If it does not": st.column_config.NumberColumn(format="%.0f%%"),
-                                        "Worth": st.column_config.NumberColumn(format="+%.0f pts")})
+        if G:
+            # ---- rooting guide
+            def guide(rows: list[dict], what: str) -> None:
+                if not rows:
+                    hint("Nothing clears the noise threshold.")
+                    return
+                st.dataframe(pd.DataFrame({"Date": [when(r["date"]) for r in rows], "Game": [r["game"] for r in rows],
+                                           "Root for": [r["root_for"] for r in rows], "Chance it happens": [r["p_root"] * 100 for r in rows],
+                                           f"{what} if it does": [max(r["if_home"], r["if_away"]) * 100 for r in rows],
+                                           "If it does not": [min(r["if_home"], r["if_away"]) * 100 for r in rows],
+                                           "Worth": [abs(r["swing"]) * 100 for r in rows]}),
+                             hide_index=True, use_container_width=True, height=38 * len(rows) + 40,
+                             column_config={"Chance it happens": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100),
+                                            f"{what} if it does": st.column_config.NumberColumn(format="%.0f%%"),
+                                            "If it does not": st.column_config.NumberColumn(format="%.0f%%"),
+                                            "Worth": st.column_config.NumberColumn(format="+%.0f pts")})
 
-        cond = bool(F["rooting_win_out"])
-        base_txt = f"Assumes {FAN} wins {nword}, since little else matters otherwise. " if cond else ""
-        this_wk = sorted([r for r in root_all if r["date"] <= wk_end], key=lambda r: (r["date"], -abs(r["swing"])))
-        later = sorted([r for r in root_all if r["date"] > wk_end], key=lambda r: (r["date"], -abs(r["swing"])))
-        a, b = st.columns(2)
-        with a:
-            section("Rooting guide: this week", base_txt + f"How much each result moves {FAN}'s playoff chance.")
-            guide(this_wk, "Playoff")
-        with b:
-            section("Rooting guide: the weeks after", "Same reading. These will firm up as results come in.")
-            guide(later, "Playoff")
-        hr = sorted([r for r in F["rooting_host_win_out"] if abs(r["z"]) >= 3.5], key=lambda r: (r["date"], -abs(r["swing"])))
-        if hr:
-            section("Results that help bring a home game", base_txt + f"Same idea, measured on {FAN}'s chance of hosting.")
-            guide(hr, "Home game")
+            cond = bool(F["rooting_win_out"])
+            base_txt = f"Assumes {FAN} wins {nword}, since little else matters otherwise. " if cond else ""
+            this_wk = sorted([r for r in root_all if r["date"] <= wk_end], key=lambda r: (r["date"], -abs(r["swing"])))
+            later = sorted([r for r in root_all if r["date"] > wk_end], key=lambda r: (r["date"], -abs(r["swing"])))
+            a, b = st.columns(2)
+            with a:
+                section("Rooting guide: this week", base_txt + f"How much each result moves {FAN}'s playoff chance.")
+                guide(this_wk, "Playoff")
+            with b:
+                section("Rooting guide: the weeks after", "Same reading. These will firm up as results come in.")
+                guide(later, "Playoff")
+            hr = sorted([r for r in F["rooting_host_win_out"] if abs(r["z"]) >= 3.5], key=lambda r: (r["date"], -abs(r["swing"])))
+            if hr:
+                section("Results that help bring a home game", base_txt + f"Same idea, measured on {FAN}'s chance of hosting.")
+                guide(hr, "Home game")
         st.caption(f"How to read this page: each figure is a share of the {F['n_sims']:,} simulated seasons that match the condition. "
                    "The rooting tables only list games whose effect is at least three times its sampling error, so small or doubtful effects are left out; "
                    "with about 200 games tested, one listed game could still be chance. The simulation's playoff odds were well calibrated on 2014–2025 "

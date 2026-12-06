@@ -60,9 +60,15 @@ def score_predictions(season: int = CURRENT_SEASON) -> str:
     show = lambda v: str(v) if v <= 30 else "NR"   # noqa: E731
     for e in scored_releases(season):
         if e["status"] == "no prediction":
-            L.append(f"## Release {e['release']} ({e['date']})\n\nNo pre-release prediction was stored "
-                     "(the project did not exist yet, or `cfp predict` was not run that week). A retrospective "
-                     "out-of-sample prediction for it is in `reports/backtest_report.md`, section 8.\n")
+            why = ("the project did not exist yet. A retrospective out-of-sample prediction for it is in "
+                   "`reports/backtest_report.md`, section 8." if e["release"] == 1 else
+                   "`cfp update` was not run between that week's games and the release.")
+            L.append(f"## Release {e['release']} ({e['date']})\n\nNo prediction was stored before this ranking came out: {why}\n")
+            continue
+        if e["status"] == "made before that week's games":
+            L.append(f"## Release {e['release']} ({e['date']})\n\nThe stored prediction was made {e['made']} UTC, before "
+                     f"{e['missed_games']} games of that week were played, so it is a midweek projection and is not scored. "
+                     "(`cfp update` was not run between that week's games and the release.)\n")
             continue
         if e["status"] != "scored":
             L.append(f"## Release {e['release']}\n\nStored prediction was made after the release; not scored.\n")

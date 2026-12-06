@@ -38,8 +38,12 @@ def write_weekly(pred, sim, log: list[str] | None = None) -> Path:
                  f"{r.low}–{r.high} | {pct(r.p_top4)} | {pct(r.p_top12)} |")
     nxt = pred.table.iloc[25:30]
     L.append("\nNext five: " + ", ".join(f"{r.team} ({pct(r.p_top25)} to be ranked)" for r in nxt.itertuples()) + ".\n")
-    L.append("## Bracket if the season ended today\n")
-    L.append("Uses the predicted ranking above with each league's current leader standing in as its champion.\n")
+    if pred.is_final:
+        L.append("## Projected Selection Day bracket\n")
+        L.append("Uses the predicted final ranking above and the actual conference champions.\n")
+    else:
+        L.append("## Bracket if the season ended today\n")
+        L.append("Uses the predicted ranking above with each league's current leader standing in as its champion.\n")
     L.append("```\n" + bracket_text(pred.field, st) + "\n```\n")
     L.append(f"## Simulated Selection Day ({sim.n_sims:,} seasons, seed {sim.seed})\n")
     L += [f"- {n}" for n in sim.notes]

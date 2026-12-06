@@ -52,6 +52,11 @@ def scored_releases(season: int) -> list[dict]:
         if made > r.cutoff + pd.Timedelta(hours=20):
             out.append(entry | {"status": "made after release"})
             continue
+        missed = g[g.completed & (g.start_date > made) & (g.start_date < r.cutoff)]
+        if len(missed):
+            # a midweek projection, made before that week's games were played: not a fair test of the model
+            out.append(entry | {"status": "made before that week's games", "made": str(made)[:16], "missed_games": len(missed)})
+            continue
         ap = rk[(rk.poll == "ap") & (rk.season == season) & (rk.poll_date <= made)]
         ap = ap[ap.poll_date == ap.poll_date.max()] if len(ap) else ap
         ap_rank = {names[int(t)]: int(k) for t, k in zip(ap.team_id, ap["rank"])}

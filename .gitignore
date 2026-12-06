@@ -10,3 +10,4 @@ data/*.duckdb.wal
 
 # hosted dashboard needs: data/cfp.duckdb, data/models/, data/outputs/ (all committed)
 docs/sources/
+exports/

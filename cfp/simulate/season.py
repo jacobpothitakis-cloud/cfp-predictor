@@ -172,6 +172,16 @@ def simulate(season: int = 2026, now: pd.Timestamp | None = None, n_sims: int = 
     # Army-Navy and anything else after Selection Day does not count
     counted = fut.day < final_day
 
+    # title games already played: their winners are fixed, not simulated again
+    done_ccg: dict[str, tuple[int, int]] = {}
+    pl = st.played
+    for g in np.where(pl.ccg)[0]:
+        h, a = int(pl.gh[g]), int(pl.ga[g])
+        if h < n and a < n and st.conf[h] == st.conf[a] and st.conf[h] in tg and st.margin[g] != 0:
+            done_ccg[st.conf[h]] = (h, a) if st.margin[g] > 0 else (a, h)
+    if done_ccg:
+        notes.append(f"Title games already played and fixed in every simulated season: {len(done_ccg)} of {len(tg)}.")
+
     # forced results
     f_margin = np.full(F, np.nan); f_sign = np.zeros(F)
     f_ccg: dict[int, bool] = {}
@@ -252,7 +262,8 @@ def simulate(season: int = 2026, now: pd.Timestamp | None = None, n_sims: int = 
         champs: list[dict[str, int]] = [dict() for _ in range(S)]
         if tg:
             f0 = engine.compute(st, GA, m_use, r_end, hfa=hfa, sigma=sigma, now_day=end_reg_day, pad=pad)
-            res = races.resolve(st, GA, m_use, f0, rng, has_ccg=set(tg), proxy_log=proxy_log, legacy=legacy_rules)
+            res = races.resolve(st, GA, m_use, f0, rng, has_ccg=set(tg) - set(done_ccg), proxy_log=proxy_log,
+                                legacy=legacy_rules)
             e_opp = np.full((S, n), n + 1); e_valid = np.zeros((S, n), bool)
             e_loc = np.zeros((S, n)); e_m = np.zeros((S, n))
             rows = np.arange(S)
@@ -276,6 +287,12 @@ def simulate(season: int = 2026, now: pd.Timestamp | None = None, n_sims: int = 
                     champs[i][c] = int(win[i])
                     key = (int(s1[i]), int(s2[i]))
                     ccg_pairs[c][key] = ccg_pairs[c].get(key, 0) + 1
+            for c, (wn, ls) in done_ccg.items():
+                out_champ[lo + rows, wn] = True
+                out_ccg[lo + rows, wn] = True; out_ccg[lo + rows, ls] = True
+                for i in range(S):
+                    champs[i][c] = wn
+                ccg_pairs[c][(wn, ls)] = ccg_pairs[c].get((wn, ls), 0) + S
             extra = {"opp": e_opp, "valid": e_valid, "loc": e_loc, "m": e_m, "day": ccg_day}
         feats = engine.compute(st, GA, m_use, r_end, hfa=hfa, sigma=sigma, now_day=final_day, final_week=True,
                                pad=pad, extra=extra)
