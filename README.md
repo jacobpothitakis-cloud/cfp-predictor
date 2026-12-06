@@ -102,6 +102,15 @@ After the Nov 10 ranking the weekly model was changed to weight the current seas
 heavily when retraining (walk-forward 2014–2025: 1.11 to 1.06 places, better in 10 of 12 seasons). The full
 write-up, with the chair's stated reasons and what was tried and rejected, is `reports/diagnosis_2026-11-10.md`.
 
+## Model against prediction markets
+
+`cfp markets` saves a snapshot of Kalshi's public CFP prices (every seed, the field, byes, the title) to
+`data/markets/`, and the dashboard's "Model vs markets" tab sets them beside the model's simulated chances. The model
+never reads these prices. Market chance is the bid/ask midpoint, with contracts nobody bids on counted as zero and any
+question that adds up to more than can happen scaled down. On Selection Day the model's chances are frozen to
+`data/markets/model_<season>_selection_day.csv`; once the committee's final ranking is in, `cfp update` scores
+everything and the tab shows which side was closer (Brier score, using the last market snapshot from before the show).
+
 ## Known limitations
 
 - The committee is thirteen people. The model's typical miss is one to two places, and about two places

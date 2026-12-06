@@ -123,3 +123,29 @@ def test_2026_field_rules_in_simulation_outputs():
     assert abs(t["p_field"].sum() - 12.0) < 0.2
     assert abs(o["sim"]["seeds"].sum().sum() - 12.0) < 0.2
     assert ((t["p_bye"] + t["p_host"]) <= t["p_field"] + 1e-9).all()
+
+
+# ----------------------------------------------------------------------------- model v markets
+def _mk(rows):
+    import pandas as pd
+    return pd.DataFrame([{"market": m, "team": t, "bid": b, "ask": a, "mid": (b + a) / 2, "open_interest": 1.0,
+                          "fetched_utc": "2026-12-06 05:00:00"} for m, t, b, a in rows])
+
+
+def test_market_probs_drop_unbid_longshots_and_remove_the_margin():
+    from cfp.markets_compare import market_probs
+    d = market_probs(_mk([("seed_6", "A", 0.87, 0.92), ("seed_6", "B", 0.10, 0.16), ("seed_6", "C", 0.0, 0.01),
+                          ("seed_6", "D", 0.0, 0.01), ("seed_1", "E", 0.99, 1.0)])).set_index(["market", "team"]).p
+    assert d[("seed_6", "C")] == 0 and d[("seed_6", "D")] == 0            # nobody bidding: counts as zero
+    assert abs(d.loc["seed_6"].sum() - 1.0) < 1e-9                         # 0.895 + 0.13 > 1, so scaled down to 1
+    assert abs(d[("seed_1", "E")] - 0.995) < 1e-9                          # under 1 already: left alone
+
+
+def test_score_compares_model_and_market_on_the_same_questions():
+    import pandas as pd
+    from cfp.markets_compare import score
+    cmp = pd.DataFrame({"market": ["seed_1", "seed_1", "field", "field"], "team": ["A", "B", "A", "B"],
+                        "p": [0.9, 0.1, 1.0, 0.5], "model": [0.6, 0.4, 1.0, 0.9]})
+    s = score(cmp, {"seed_1": {"A": 1.0}, "field": {"A": 1.0}}).set_index("Questions")
+    assert s.loc["Exact seed (1–12)", "Market Brier"] < s.loc["Exact seed (1–12)", "Model Brier"]
+    assert s.loc["Exact seed (1–12)", "Market favourite right"] == "1 of 1"

@@ -57,8 +57,23 @@ def update(sims: int = typer.Option(10000, help="simulated seasons"), seed: int 
         raise typer.Exit(1)
     for x in out["log"]:
         con.print(f"- {x}")
+    if out["pred"] is None:
+        return
     _show_pred(out["pred"]); _show_sim(out["sim"], 20)
     con.print(f"Weekly report: {out['report']}")
+
+
+@app.command()
+def markets():
+    """Save a snapshot of prediction-market prices (Kalshi) for the model-versus-markets comparison."""
+    from cfp.ingest import markets as mk
+    from cfp.ingest.http import FetchError
+    try:
+        p = mk.snapshot(force=True)
+    except FetchError as e:
+        con.print(f"[red]Market fetch failed:[/red] {e}")
+        raise typer.Exit(1)
+    con.print(f"Saved {p}")
 
 
 @app.command()

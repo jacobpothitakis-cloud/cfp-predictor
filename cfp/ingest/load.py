@@ -170,6 +170,12 @@ def build_releases(rk: pd.DataFrame) -> pd.DataFrame:
     rel["n_releases"] = rel.groupby("season")["release_no"].transform("max")
     # the last ranking of a completed season is the Selection Day ranking
     rel["is_final"] = (rel["release_no"] == rel["n_releases"]) & (rel["season"] < CURRENT_SEASON)
+    # current season: the ranking released on Selection Day itself
+    from cfp.predict import SELECTION_DAY
+    sd = SELECTION_DAY.get(CURRENT_SEASON)
+    if sd:
+        cur = (rel["season"] == CURRENT_SEASON) & (rel["cutoff"] >= pd.Timestamp(sd, tz="UTC"))
+        rel.loc[cur & (rel["release_no"] == rel["n_releases"]), "is_final"] = True
     return rel
 
 

@@ -1,0 +1,901 @@
+market,team,model
+seed_1,Georgia,0.7695
+seed_2,Georgia,0.2297
+seed_3,Georgia,0.0008
+seed_4,Georgia,0.0
+seed_5,Georgia,0.0
+seed_6,Georgia,0.0
+seed_7,Georgia,0.0
+seed_8,Georgia,0.0
+seed_9,Georgia,0.0
+seed_10,Georgia,0.0
+seed_11,Georgia,0.0
+seed_12,Georgia,0.0
+seed_1,Utah,0.2304
+seed_2,Utah,0.7628
+seed_3,Utah,0.0066
+seed_4,Utah,0.0002
+seed_5,Utah,0.0
+seed_6,Utah,0.0
+seed_7,Utah,0.0
+seed_8,Utah,0.0
+seed_9,Utah,0.0
+seed_10,Utah,0.0
+seed_11,Utah,0.0
+seed_12,Utah,0.0
+seed_1,Wake Forest,0.0001
+seed_2,Wake Forest,0.0058
+seed_3,Wake Forest,0.5733
+seed_4,Wake Forest,0.2777
+seed_5,Wake Forest,0.1107
+seed_6,Wake Forest,0.0238
+seed_7,Wake Forest,0.006
+seed_8,Wake Forest,0.0021
+seed_9,Wake Forest,0.0004
+seed_10,Wake Forest,0.0001
+seed_11,Wake Forest,0.0
+seed_12,Wake Forest,0.0
+seed_1,Notre Dame,0.0
+seed_2,Notre Dame,0.0009
+seed_3,Notre Dame,0.2766
+seed_4,Notre Dame,0.384
+seed_5,Notre Dame,0.2415
+seed_6,Notre Dame,0.0669
+seed_7,Notre Dame,0.0221
+seed_8,Notre Dame,0.006
+seed_9,Notre Dame,0.0019
+seed_10,Notre Dame,0.0001
+seed_11,Notre Dame,0.0
+seed_12,Notre Dame,0.0
+seed_1,Tennessee,0.0
+seed_2,Tennessee,0.0008
+seed_3,Tennessee,0.1258
+seed_4,Tennessee,0.2477
+seed_5,Tennessee,0.3345
+seed_6,Tennessee,0.1762
+seed_7,Tennessee,0.079
+seed_8,Tennessee,0.0258
+seed_9,Tennessee,0.0077
+seed_10,Tennessee,0.0021
+seed_11,Tennessee,0.0004
+seed_12,Tennessee,0.0
+seed_1,Indiana,0.0
+seed_2,Indiana,0.0
+seed_3,Indiana,0.0021
+seed_4,Indiana,0.0108
+seed_5,Indiana,0.0439
+seed_6,Indiana,0.1351
+seed_7,Indiana,0.2067
+seed_8,Indiana,0.2526
+seed_9,Indiana,0.1851
+seed_10,Indiana,0.117
+seed_11,Indiana,0.0467
+seed_12,Indiana,0.0
+seed_1,Texas,0.0
+seed_2,Texas,0.0
+seed_3,Texas,0.0112
+seed_4,Texas,0.0587
+seed_5,Texas,0.168
+seed_6,Texas,0.2751
+seed_7,Texas,0.2097
+seed_8,Texas,0.1466
+seed_9,Texas,0.0813
+seed_10,Texas,0.0384
+seed_11,Texas,0.0098
+seed_12,Texas,0.0
+seed_1,Miami,0.0
+seed_2,Miami,0.0
+seed_3,Miami,0.0028
+seed_4,Miami,0.0147
+seed_5,Miami,0.0721
+seed_6,Miami,0.2142
+seed_7,Miami,0.2577
+seed_8,Miami,0.2105
+seed_9,Miami,0.139
+seed_10,Miami,0.0636
+seed_11,Miami,0.0229
+seed_12,Miami,0.0
+seed_1,BYU,0.0
+seed_2,BYU,0.0
+seed_3,BYU,0.0008
+seed_4,BYU,0.0052
+seed_5,BYU,0.0234
+seed_6,BYU,0.0758
+seed_7,BYU,0.1258
+seed_8,BYU,0.1848
+seed_9,BYU,0.2514
+seed_10,BYU,0.1986
+seed_11,BYU,0.1112
+seed_12,BYU,0.0
+seed_1,Texas Tech,0.0
+seed_2,Texas Tech,0.0
+seed_3,Texas Tech,0.0
+seed_4,Texas Tech,0.001
+seed_5,Texas Tech,0.0047
+seed_6,Texas Tech,0.027
+seed_7,Texas Tech,0.0717
+seed_8,Texas Tech,0.1184
+seed_9,Texas Tech,0.2058
+seed_10,Texas Tech,0.3029
+seed_11,Texas Tech,0.2114
+seed_12,Texas Tech,0.0
+seed_1,Iowa,0.0
+seed_2,Iowa,0.0
+seed_3,Iowa,0.0
+seed_4,Iowa,0.0
+seed_5,Iowa,0.0012
+seed_6,Iowa,0.0059
+seed_7,Iowa,0.0209
+seed_8,Iowa,0.0514
+seed_9,Iowa,0.1156
+seed_10,Iowa,0.2321
+seed_11,Iowa,0.4047
+seed_12,Iowa,0.0
+seed_1,Boise State,0.0
+seed_2,Boise State,0.0
+seed_3,Boise State,0.0
+seed_4,Boise State,0.0
+seed_5,Boise State,0.0
+seed_6,Boise State,0.0
+seed_7,Boise State,0.0
+seed_8,Boise State,0.0
+seed_9,Boise State,0.0
+seed_10,Boise State,0.0
+seed_11,Boise State,0.0
+seed_12,Boise State,0.4283
+seed_1,UTSA,0.0
+seed_2,UTSA,0.0
+seed_3,UTSA,0.0
+seed_4,UTSA,0.0
+seed_5,UTSA,0.0
+seed_6,UTSA,0.0
+seed_7,UTSA,0.0
+seed_8,UTSA,0.0
+seed_9,UTSA,0.0
+seed_10,UTSA,0.0
+seed_11,UTSA,0.0
+seed_12,UTSA,0.3499
+seed_1,USC,0.0
+seed_2,USC,0.0
+seed_3,USC,0.0
+seed_4,USC,0.0
+seed_5,USC,0.0
+seed_6,USC,0.0
+seed_7,USC,0.0003
+seed_8,USC,0.0014
+seed_9,USC,0.0097
+seed_10,USC,0.0331
+seed_11,USC,0.1347
+seed_12,USC,0.0
+seed_1,New Mexico,0.0
+seed_2,New Mexico,0.0
+seed_3,New Mexico,0.0
+seed_4,New Mexico,0.0
+seed_5,New Mexico,0.0
+seed_6,New Mexico,0.0
+seed_7,New Mexico,0.0
+seed_8,New Mexico,0.0
+seed_9,New Mexico,0.0
+seed_10,New Mexico,0.0
+seed_11,New Mexico,0.0
+seed_12,New Mexico,0.1661
+seed_1,Alabama,0.0
+seed_2,Alabama,0.0
+seed_3,Alabama,0.0
+seed_4,Alabama,0.0
+seed_5,Alabama,0.0
+seed_6,Alabama,0.0
+seed_7,Alabama,0.0001
+seed_8,Alabama,0.0004
+seed_9,Alabama,0.0021
+seed_10,Alabama,0.0116
+seed_11,Alabama,0.0557
+seed_12,Alabama,0.0
+seed_1,Liberty,0.0
+seed_2,Liberty,0.0
+seed_3,Liberty,0.0
+seed_4,Liberty,0.0
+seed_5,Liberty,0.0
+seed_6,Liberty,0.0
+seed_7,Liberty,0.0
+seed_8,Liberty,0.0
+seed_9,Liberty,0.0
+seed_10,Liberty,0.0
+seed_11,Liberty,0.0
+seed_12,Liberty,0.0258
+seed_1,North Dakota State,0.0
+seed_2,North Dakota State,0.0
+seed_3,North Dakota State,0.0
+seed_4,North Dakota State,0.0
+seed_5,North Dakota State,0.0
+seed_6,North Dakota State,0.0
+seed_7,North Dakota State,0.0
+seed_8,North Dakota State,0.0
+seed_9,North Dakota State,0.0
+seed_10,North Dakota State,0.0
+seed_11,North Dakota State,0.0
+seed_12,North Dakota State,0.012
+seed_1,Toledo,0.0
+seed_2,Toledo,0.0
+seed_3,Toledo,0.0
+seed_4,Toledo,0.0
+seed_5,Toledo,0.0
+seed_6,Toledo,0.0
+seed_7,Toledo,0.0
+seed_8,Toledo,0.0
+seed_9,Toledo,0.0
+seed_10,Toledo,0.0
+seed_11,Toledo,0.0
+seed_12,Toledo,0.0078
+seed_1,James Madison,0.0
+seed_2,James Madison,0.0
+seed_3,James Madison,0.0
+seed_4,James Madison,0.0
+seed_5,James Madison,0.0
+seed_6,James Madison,0.0
+seed_7,James Madison,0.0
+seed_8,James Madison,0.0
+seed_9,James Madison,0.0
+seed_10,James Madison,0.0
+seed_11,James Madison,0.0
+seed_12,James Madison,0.0039
+seed_1,Jacksonville State,0.0
+seed_2,Jacksonville State,0.0
+seed_3,Jacksonville State,0.0
+seed_4,Jacksonville State,0.0
+seed_5,Jacksonville State,0.0
+seed_6,Jacksonville State,0.0
+seed_7,Jacksonville State,0.0
+seed_8,Jacksonville State,0.0
+seed_9,Jacksonville State,0.0
+seed_10,Jacksonville State,0.0
+seed_11,Jacksonville State,0.0
+seed_12,Jacksonville State,0.0029
+seed_1,Louisiana,0.0
+seed_2,Louisiana,0.0
+seed_3,Louisiana,0.0
+seed_4,Louisiana,0.0
+seed_5,Louisiana,0.0
+seed_6,Louisiana,0.0
+seed_7,Louisiana,0.0
+seed_8,Louisiana,0.0
+seed_9,Louisiana,0.0
+seed_10,Louisiana,0.0
+seed_11,Louisiana,0.0
+seed_12,Louisiana,0.0013
+seed_1,Oklahoma,0.0
+seed_2,Oklahoma,0.0
+seed_3,Oklahoma,0.0
+seed_4,Oklahoma,0.0
+seed_5,Oklahoma,0.0
+seed_6,Oklahoma,0.0
+seed_7,Oklahoma,0.0
+seed_8,Oklahoma,0.0
+seed_9,Oklahoma,0.0
+seed_10,Oklahoma,0.0002
+seed_11,Oklahoma,0.001
+seed_12,Oklahoma,0.0
+seed_1,UCLA,0.0
+seed_2,UCLA,0.0
+seed_3,UCLA,0.0
+seed_4,UCLA,0.0
+seed_5,UCLA,0.0
+seed_6,UCLA,0.0
+seed_7,UCLA,0.0
+seed_8,UCLA,0.0
+seed_9,UCLA,0.0
+seed_10,UCLA,0.0002
+seed_11,UCLA,0.001
+seed_12,UCLA,0.0
+seed_1,Georgia Southern,0.0
+seed_2,Georgia Southern,0.0
+seed_3,Georgia Southern,0.0
+seed_4,Georgia Southern,0.0
+seed_5,Georgia Southern,0.0
+seed_6,Georgia Southern,0.0
+seed_7,Georgia Southern,0.0
+seed_8,Georgia Southern,0.0
+seed_9,Georgia Southern,0.0
+seed_10,Georgia Southern,0.0
+seed_11,Georgia Southern,0.0
+seed_12,Georgia Southern,0.001
+seed_1,Air Force,0.0
+seed_2,Air Force,0.0
+seed_3,Air Force,0.0
+seed_4,Air Force,0.0
+seed_5,Air Force,0.0
+seed_6,Air Force,0.0
+seed_7,Air Force,0.0
+seed_8,Air Force,0.0
+seed_9,Air Force,0.0
+seed_10,Air Force,0.0
+seed_11,Air Force,0.0
+seed_12,Air Force,0.0006
+seed_1,Arizona,0.0
+seed_2,Arizona,0.0
+seed_3,Arizona,0.0
+seed_4,Arizona,0.0
+seed_5,Arizona,0.0
+seed_6,Arizona,0.0
+seed_7,Arizona,0.0
+seed_8,Arizona,0.0
+seed_9,Arizona,0.0
+seed_10,Arizona,0.0
+seed_11,Arizona,0.0003
+seed_12,Arizona,0.0
+seed_1,North Texas,0.0
+seed_2,North Texas,0.0
+seed_3,North Texas,0.0
+seed_4,North Texas,0.0
+seed_5,North Texas,0.0
+seed_6,North Texas,0.0
+seed_7,North Texas,0.0
+seed_8,North Texas,0.0
+seed_9,North Texas,0.0
+seed_10,North Texas,0.0
+seed_11,North Texas,0.0
+seed_12,North Texas,0.0003
+seed_1,Houston,0.0
+seed_2,Houston,0.0
+seed_3,Houston,0.0
+seed_4,Houston,0.0
+seed_5,Houston,0.0
+seed_6,Houston,0.0
+seed_7,Houston,0.0
+seed_8,Houston,0.0
+seed_9,Houston,0.0
+seed_10,Houston,0.0
+seed_11,Houston,0.0001
+seed_12,Houston,0.0
+seed_1,Florida,0.0
+seed_2,Florida,0.0
+seed_3,Florida,0.0
+seed_4,Florida,0.0
+seed_5,Florida,0.0
+seed_6,Florida,0.0
+seed_7,Florida,0.0
+seed_8,Florida,0.0
+seed_9,Florida,0.0
+seed_10,Florida,0.0
+seed_11,Florida,0.0001
+seed_12,Florida,0.0
+seed_1,Florida Atlantic,0.0
+seed_2,Florida Atlantic,0.0
+seed_3,Florida Atlantic,0.0
+seed_4,Florida Atlantic,0.0
+seed_5,Florida Atlantic,0.0
+seed_6,Florida Atlantic,0.0
+seed_7,Florida Atlantic,0.0
+seed_8,Florida Atlantic,0.0
+seed_9,Florida Atlantic,0.0
+seed_10,Florida Atlantic,0.0
+seed_11,Florida Atlantic,0.0
+seed_12,Florida Atlantic,0.0001
+seed_1,Oregon,0.0
+seed_2,Oregon,0.0
+seed_3,Oregon,0.0
+seed_4,Oregon,0.0
+seed_5,Oregon,0.0
+seed_6,Oregon,0.0
+seed_7,Oregon,0.0
+seed_8,Oregon,0.0
+seed_9,Oregon,0.0
+seed_10,Oregon,0.0
+seed_11,Oregon,0.0
+seed_12,Oregon,0.0
+seed_1,Ohio State,0.0
+seed_2,Ohio State,0.0
+seed_3,Ohio State,0.0
+seed_4,Ohio State,0.0
+seed_5,Ohio State,0.0
+seed_6,Ohio State,0.0
+seed_7,Ohio State,0.0
+seed_8,Ohio State,0.0
+seed_9,Ohio State,0.0
+seed_10,Ohio State,0.0
+seed_11,Ohio State,0.0
+seed_12,Ohio State,0.0
+seed_1,Ole Miss,0.0
+seed_2,Ole Miss,0.0
+seed_3,Ole Miss,0.0
+seed_4,Ole Miss,0.0
+seed_5,Ole Miss,0.0
+seed_6,Ole Miss,0.0
+seed_7,Ole Miss,0.0
+seed_8,Ole Miss,0.0
+seed_9,Ole Miss,0.0
+seed_10,Ole Miss,0.0
+seed_11,Ole Miss,0.0
+seed_12,Ole Miss,0.0
+seed_1,Auburn,0.0
+seed_2,Auburn,0.0
+seed_3,Auburn,0.0
+seed_4,Auburn,0.0
+seed_5,Auburn,0.0
+seed_6,Auburn,0.0
+seed_7,Auburn,0.0
+seed_8,Auburn,0.0
+seed_9,Auburn,0.0
+seed_10,Auburn,0.0
+seed_11,Auburn,0.0
+seed_12,Auburn,0.0
+seed_1,Washington,0.0
+seed_2,Washington,0.0
+seed_3,Washington,0.0
+seed_4,Washington,0.0
+seed_5,Washington,0.0
+seed_6,Washington,0.0
+seed_7,Washington,0.0
+seed_8,Washington,0.0
+seed_9,Washington,0.0
+seed_10,Washington,0.0
+seed_11,Washington,0.0
+seed_12,Washington,0.0
+seed_1,Kentucky,0.0
+seed_2,Kentucky,0.0
+seed_3,Kentucky,0.0
+seed_4,Kentucky,0.0
+seed_5,Kentucky,0.0
+seed_6,Kentucky,0.0
+seed_7,Kentucky,0.0
+seed_8,Kentucky,0.0
+seed_9,Kentucky,0.0
+seed_10,Kentucky,0.0
+seed_11,Kentucky,0.0
+seed_12,Kentucky,0.0
+seed_1,LSU,0.0
+seed_2,LSU,0.0
+seed_3,LSU,0.0
+seed_4,LSU,0.0
+seed_5,LSU,0.0
+seed_6,LSU,0.0
+seed_7,LSU,0.0
+seed_8,LSU,0.0
+seed_9,LSU,0.0
+seed_10,LSU,0.0
+seed_11,LSU,0.0
+seed_12,LSU,0.0
+seed_1,Louisville,0.0
+seed_2,Louisville,0.0
+seed_3,Louisville,0.0
+seed_4,Louisville,0.0
+seed_5,Louisville,0.0
+seed_6,Louisville,0.0
+seed_7,Louisville,0.0
+seed_8,Louisville,0.0
+seed_9,Louisville,0.0
+seed_10,Louisville,0.0
+seed_11,Louisville,0.0
+seed_12,Louisville,0.0
+seed_1,Wisconsin,0.0
+seed_2,Wisconsin,0.0
+seed_3,Wisconsin,0.0
+seed_4,Wisconsin,0.0
+seed_5,Wisconsin,0.0
+seed_6,Wisconsin,0.0
+seed_7,Wisconsin,0.0
+seed_8,Wisconsin,0.0
+seed_9,Wisconsin,0.0
+seed_10,Wisconsin,0.0
+seed_11,Wisconsin,0.0
+seed_12,Wisconsin,0.0
+seed_1,Oklahoma State,0.0
+seed_2,Oklahoma State,0.0
+seed_3,Oklahoma State,0.0
+seed_4,Oklahoma State,0.0
+seed_5,Oklahoma State,0.0
+seed_6,Oklahoma State,0.0
+seed_7,Oklahoma State,0.0
+seed_8,Oklahoma State,0.0
+seed_9,Oklahoma State,0.0
+seed_10,Oklahoma State,0.0
+seed_11,Oklahoma State,0.0
+seed_12,Oklahoma State,0.0
+seed_1,Missouri,0.0
+seed_2,Missouri,0.0
+seed_3,Missouri,0.0
+seed_4,Missouri,0.0
+seed_5,Missouri,0.0
+seed_6,Missouri,0.0
+seed_7,Missouri,0.0
+seed_8,Missouri,0.0
+seed_9,Missouri,0.0
+seed_10,Missouri,0.0
+seed_11,Missouri,0.0
+seed_12,Missouri,0.0
+seed_1,Nebraska,0.0
+seed_2,Nebraska,0.0
+seed_3,Nebraska,0.0
+seed_4,Nebraska,0.0
+seed_5,Nebraska,0.0
+seed_6,Nebraska,0.0
+seed_7,Nebraska,0.0
+seed_8,Nebraska,0.0
+seed_9,Nebraska,0.0
+seed_10,Nebraska,0.0
+seed_11,Nebraska,0.0
+seed_12,Nebraska,0.0
+seed_1,South Carolina,0.0
+seed_2,South Carolina,0.0
+seed_3,South Carolina,0.0
+seed_4,South Carolina,0.0
+seed_5,South Carolina,0.0
+seed_6,South Carolina,0.0
+seed_7,South Carolina,0.0
+seed_8,South Carolina,0.0
+seed_9,South Carolina,0.0
+seed_10,South Carolina,0.0
+seed_11,South Carolina,0.0
+seed_12,South Carolina,0.0
+seed_1,Clemson,0.0
+seed_2,Clemson,0.0
+seed_3,Clemson,0.0
+seed_4,Clemson,0.0
+seed_5,Clemson,0.0
+seed_6,Clemson,0.0
+seed_7,Clemson,0.0
+seed_8,Clemson,0.0
+seed_9,Clemson,0.0
+seed_10,Clemson,0.0
+seed_11,Clemson,0.0
+seed_12,Clemson,0.0
+seed_1,Northwestern,0.0
+seed_2,Northwestern,0.0
+seed_3,Northwestern,0.0
+seed_4,Northwestern,0.0
+seed_5,Northwestern,0.0
+seed_6,Northwestern,0.0
+seed_7,Northwestern,0.0
+seed_8,Northwestern,0.0
+seed_9,Northwestern,0.0
+seed_10,Northwestern,0.0
+seed_11,Northwestern,0.0
+seed_12,Northwestern,0.0
+seed_1,Michigan,0.0
+seed_2,Michigan,0.0
+seed_3,Michigan,0.0
+seed_4,Michigan,0.0
+seed_5,Michigan,0.0
+seed_6,Michigan,0.0
+seed_7,Michigan,0.0
+seed_8,Michigan,0.0
+seed_9,Michigan,0.0
+seed_10,Michigan,0.0
+seed_11,Michigan,0.0
+seed_12,Michigan,0.0
+seed_1,Duke,0.0
+seed_2,Duke,0.0
+seed_3,Duke,0.0
+seed_4,Duke,0.0
+seed_5,Duke,0.0
+seed_6,Duke,0.0
+seed_7,Duke,0.0
+seed_8,Duke,0.0
+seed_9,Duke,0.0
+seed_10,Duke,0.0
+seed_11,Duke,0.0
+seed_12,Duke,0.0
+seed_1,Virginia,0.0
+seed_2,Virginia,0.0
+seed_3,Virginia,0.0
+seed_4,Virginia,0.0
+seed_5,Virginia,0.0
+seed_6,Virginia,0.0
+seed_7,Virginia,0.0
+seed_8,Virginia,0.0
+seed_9,Virginia,0.0
+seed_10,Virginia,0.0
+seed_11,Virginia,0.0
+seed_12,Virginia,0.0
+seed_1,Minnesota,0.0
+seed_2,Minnesota,0.0
+seed_3,Minnesota,0.0
+seed_4,Minnesota,0.0
+seed_5,Minnesota,0.0
+seed_6,Minnesota,0.0
+seed_7,Minnesota,0.0
+seed_8,Minnesota,0.0
+seed_9,Minnesota,0.0
+seed_10,Minnesota,0.0
+seed_11,Minnesota,0.0
+seed_12,Minnesota,0.0
+seed_1,Penn State,0.0
+seed_2,Penn State,0.0
+seed_3,Penn State,0.0
+seed_4,Penn State,0.0
+seed_5,Penn State,0.0
+seed_6,Penn State,0.0
+seed_7,Penn State,0.0
+seed_8,Penn State,0.0
+seed_9,Penn State,0.0
+seed_10,Penn State,0.0
+seed_11,Penn State,0.0
+seed_12,Penn State,0.0
+seed_1,Stanford,0.0
+seed_2,Stanford,0.0
+seed_3,Stanford,0.0
+seed_4,Stanford,0.0
+seed_5,Stanford,0.0
+seed_6,Stanford,0.0
+seed_7,Stanford,0.0
+seed_8,Stanford,0.0
+seed_9,Stanford,0.0
+seed_10,Stanford,0.0
+seed_11,Stanford,0.0
+seed_12,Stanford,0.0
+seed_1,North Carolina,0.0
+seed_2,North Carolina,0.0
+seed_3,North Carolina,0.0
+seed_4,North Carolina,0.0
+seed_5,North Carolina,0.0
+seed_6,North Carolina,0.0
+seed_7,North Carolina,0.0
+seed_8,North Carolina,0.0
+seed_9,North Carolina,0.0
+seed_10,North Carolina,0.0
+seed_11,North Carolina,0.0
+seed_12,North Carolina,0.0
+seed_1,SMU,0.0
+seed_2,SMU,0.0
+seed_3,SMU,0.0
+seed_4,SMU,0.0
+seed_5,SMU,0.0
+seed_6,SMU,0.0
+seed_7,SMU,0.0
+seed_8,SMU,0.0
+seed_9,SMU,0.0
+seed_10,SMU,0.0
+seed_11,SMU,0.0
+seed_12,SMU,0.0
+seed_1,Illinois,0.0
+seed_2,Illinois,0.0
+seed_3,Illinois,0.0
+seed_4,Illinois,0.0
+seed_5,Illinois,0.0
+seed_6,Illinois,0.0
+seed_7,Illinois,0.0
+seed_8,Illinois,0.0
+seed_9,Illinois,0.0
+seed_10,Illinois,0.0
+seed_11,Illinois,0.0
+seed_12,Illinois,0.0
+seed_1,Baylor,0.0
+seed_2,Baylor,0.0
+seed_3,Baylor,0.0
+seed_4,Baylor,0.0
+seed_5,Baylor,0.0
+seed_6,Baylor,0.0
+seed_7,Baylor,0.0
+seed_8,Baylor,0.0
+seed_9,Baylor,0.0
+seed_10,Baylor,0.0
+seed_11,Baylor,0.0
+seed_12,Baylor,0.0
+seed_1,UCF,0.0
+seed_2,UCF,0.0
+seed_3,UCF,0.0
+seed_4,UCF,0.0
+seed_5,UCF,0.0
+seed_6,UCF,0.0
+seed_7,UCF,0.0
+seed_8,UCF,0.0
+seed_9,UCF,0.0
+seed_10,UCF,0.0
+seed_11,UCF,0.0
+seed_12,UCF,0.0
+seed_1,Iowa State,0.0
+seed_2,Iowa State,0.0
+seed_3,Iowa State,0.0
+seed_4,Iowa State,0.0
+seed_5,Iowa State,0.0
+seed_6,Iowa State,0.0
+seed_7,Iowa State,0.0
+seed_8,Iowa State,0.0
+seed_9,Iowa State,0.0
+seed_10,Iowa State,0.0
+seed_11,Iowa State,0.0
+seed_12,Iowa State,0.0
+seed_1,Cincinnati,0.0
+seed_2,Cincinnati,0.0
+seed_3,Cincinnati,0.0
+seed_4,Cincinnati,0.0
+seed_5,Cincinnati,0.0
+seed_6,Cincinnati,0.0
+seed_7,Cincinnati,0.0
+seed_8,Cincinnati,0.0
+seed_9,Cincinnati,0.0
+seed_10,Cincinnati,0.0
+seed_11,Cincinnati,0.0
+seed_12,Cincinnati,0.0
+seed_1,Buffalo,0.0
+seed_2,Buffalo,0.0
+seed_3,Buffalo,0.0
+seed_4,Buffalo,0.0
+seed_5,Buffalo,0.0
+seed_6,Buffalo,0.0
+seed_7,Buffalo,0.0
+seed_8,Buffalo,0.0
+seed_9,Buffalo,0.0
+seed_10,Buffalo,0.0
+seed_11,Buffalo,0.0
+seed_12,Buffalo,0.0
+field,Georgia,1.0
+field,Utah,1.0
+field,Wake Forest,1.0
+field,Notre Dame,1.0
+field,Tennessee,1.0
+field,Indiana,1.0
+field,Texas,0.9988
+field,Miami,0.9975
+field,BYU,0.977
+field,Texas Tech,0.9429
+field,Iowa,0.8318
+field,Boise State,0.4283
+field,UTSA,0.3499
+field,USC,0.1792
+field,New Mexico,0.1661
+field,Alabama,0.0699
+field,Liberty,0.0258
+field,North Dakota State,0.012
+field,Toledo,0.0078
+field,James Madison,0.0039
+field,Jacksonville State,0.0029
+field,Louisiana,0.0013
+field,Oklahoma,0.0012
+field,UCLA,0.0012
+field,Georgia Southern,0.001
+field,Air Force,0.0006
+field,Arizona,0.0003
+field,North Texas,0.0003
+field,Houston,0.0001
+field,Florida,0.0001
+field,Florida Atlantic,0.0001
+field,Oregon,0.0
+field,Ohio State,0.0
+field,Ole Miss,0.0
+field,Auburn,0.0
+field,Washington,0.0
+field,Kentucky,0.0
+field,LSU,0.0
+field,Louisville,0.0
+field,Wisconsin,0.0
+field,Oklahoma State,0.0
+field,Missouri,0.0
+field,Nebraska,0.0
+field,South Carolina,0.0
+field,Clemson,0.0
+field,Northwestern,0.0
+field,Michigan,0.0
+field,Duke,0.0
+field,Virginia,0.0
+field,Minnesota,0.0
+field,Penn State,0.0
+field,Stanford,0.0
+field,North Carolina,0.0
+field,SMU,0.0
+field,Illinois,0.0
+field,Baylor,0.0
+field,UCF,0.0
+field,Iowa State,0.0
+field,Cincinnati,0.0
+field,Buffalo,0.0
+bye,Georgia,1.0
+bye,Utah,1.0
+bye,Wake Forest,0.8569
+bye,Notre Dame,0.6615
+bye,Tennessee,0.3743
+bye,Indiana,0.0129
+bye,Texas,0.0699
+bye,Miami,0.0175
+bye,BYU,0.006
+bye,Texas Tech,0.001
+bye,Iowa,0.0
+bye,Boise State,0.0
+bye,UTSA,0.0
+bye,USC,0.0
+bye,New Mexico,0.0
+bye,Alabama,0.0
+bye,Liberty,0.0
+bye,North Dakota State,0.0
+bye,Toledo,0.0
+bye,James Madison,0.0
+bye,Jacksonville State,0.0
+bye,Louisiana,0.0
+bye,Oklahoma,0.0
+bye,UCLA,0.0
+bye,Georgia Southern,0.0
+bye,Air Force,0.0
+bye,Arizona,0.0
+bye,North Texas,0.0
+bye,Houston,0.0
+bye,Florida,0.0
+bye,Florida Atlantic,0.0
+bye,Oregon,0.0
+bye,Ohio State,0.0
+bye,Ole Miss,0.0
+bye,Auburn,0.0
+bye,Washington,0.0
+bye,Kentucky,0.0
+bye,LSU,0.0
+bye,Louisville,0.0
+bye,Wisconsin,0.0
+bye,Oklahoma State,0.0
+bye,Missouri,0.0
+bye,Nebraska,0.0
+bye,South Carolina,0.0
+bye,Clemson,0.0
+bye,Northwestern,0.0
+bye,Michigan,0.0
+bye,Duke,0.0
+bye,Virginia,0.0
+bye,Minnesota,0.0
+bye,Penn State,0.0
+bye,Stanford,0.0
+bye,North Carolina,0.0
+bye,SMU,0.0
+bye,Illinois,0.0
+bye,Baylor,0.0
+bye,UCF,0.0
+bye,Iowa State,0.0
+bye,Cincinnati,0.0
+bye,Buffalo,0.0
+champion,Georgia,0.2655
+champion,Utah,0.0747
+champion,Wake Forest,0.0832
+champion,Notre Dame,0.2209
+champion,Tennessee,0.0512
+champion,Indiana,0.0552
+champion,Texas,0.1002
+champion,Miami,0.088
+champion,BYU,0.0166
+champion,Texas Tech,0.0178
+champion,Iowa,0.019
+champion,Boise State,0.001
+champion,UTSA,0.0
+champion,USC,0.0029
+champion,New Mexico,0.0002
+champion,Alabama,0.0036
+champion,Liberty,0.0
+champion,North Dakota State,0.0
+champion,Toledo,0.0
+champion,James Madison,0.0
+champion,Jacksonville State,0.0
+champion,Louisiana,0.0
+champion,Oklahoma,0.0
+champion,UCLA,0.0
+champion,Georgia Southern,0.0
+champion,Air Force,0.0
+champion,Arizona,0.0
+champion,North Texas,0.0
+champion,Houston,0.0
+champion,Florida,0.0
+champion,Florida Atlantic,0.0
+champion,Oregon,0.0
+champion,Ohio State,0.0
+champion,Ole Miss,0.0
+champion,Auburn,0.0
+champion,Washington,0.0
+champion,Kentucky,0.0
+champion,LSU,0.0
+champion,Louisville,0.0
+champion,Wisconsin,0.0
+champion,Oklahoma State,0.0
+champion,Missouri,0.0
+champion,Nebraska,0.0
+champion,South Carolina,0.0
+champion,Clemson,0.0
+champion,Northwestern,0.0
+champion,Michigan,0.0
+champion,Duke,0.0
+champion,Virginia,0.0
+champion,Minnesota,0.0
+champion,Penn State,0.0
+champion,Stanford,0.0
+champion,North Carolina,0.0
+champion,SMU,0.0
+champion,Illinois,0.0
+champion,Baylor,0.0
+champion,UCF,0.0
+champion,Iowa State,0.0
+champion,Cincinnati,0.0
+champion,Buffalo,0.0

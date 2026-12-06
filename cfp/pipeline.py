@@ -115,6 +115,9 @@ def save_outputs(pred, sim) -> None:
                  "notes": sim.notes}
     from cfp.fan import FAN_TEAMS, breakdown
     fan = {t: b for t in FAN_TEAMS if getattr(sim, "raw", None) and (b := breakdown(sim, t))}
+    if getattr(pred, "is_final", False):
+        from cfp.markets_compare import freeze_model
+        freeze_model(sim, pred.rel.season)
     (OUT / "latest.pkl").write_bytes(pickle.dumps({"pred": pred, "sim": sim_small, "fan": fan,
                                                    "made": str(pd.Timestamp.now(tz='UTC'))[:19]}))
 
@@ -136,6 +139,17 @@ def run_update(n_sims: int = 10000, seed: int = 2026, fetch: bool = True) -> dic
         if not os.environ.get("CFBD_API_KEY", "").strip():
             log.append("CFBD_API_KEY is not set: ESPN data only (no closing lines, SP+, SRS, Elo or advanced stats; "
                        "no two-source score reconciliation).")
+    rel = data.releases()
+    if ((rel["season"] == CURRENT_SEASON) & rel["is_final"]).any():
+        # Selection Day ranking is in: score everything, keep the last projection on the site, predict nothing new
+        score_predictions()
+        from cfp.ingest import markets
+        log.append(f"The {CURRENT_SEASON} Selection Day ranking is in. Every stored prediction has been scored "
+                   "(reports/{CURRENT_SEASON}_prediction_log.md); the model-versus-markets scores are on the dashboard. "
+                   "No new prediction or simulation: the season's rankings are finished.".replace("{CURRENT_SEASON}", str(CURRENT_SEASON)))
+        if markets.load_latest() is None:
+            log.append("No market snapshot was saved before Selection Day, so there is nothing to score the markets on.")
+        return {"pred": None, "sim": None, "report": None, "log": log}
     bundle = train_production()
     log.append(f"Committee models retrained on {bundle['n_releases']} rankings (through {bundle['trained_through']}).")
     score_predictions()

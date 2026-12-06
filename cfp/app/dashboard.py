@@ -123,6 +123,23 @@ def _last_ranking(season: int, stamp: float) -> tuple[pd.DataFrame, str]:
 
 
 @st.cache_data(show_spinner=False)
+def _market_view(season: int, stamp: float):
+    """(comparison table, fetched time, frozen?, outcomes or None). Before Selection Day: the newest snapshot and the
+    current simulation. After it: what both sides said before the show, scored against the committee's field."""
+    from cfp import markets_compare as mc
+    from cfp.ingest import markets as mk
+    show = mc.SHOW_START.get(season)
+    res = mc.outcomes(season)
+    snap = mk.load_latest(before=show) if (res is not None and show is not None) else mk.load_latest()
+    if snap is None:
+        return None, "", False, res
+    frozen = mc.model_file(season)
+    model = pd.read_csv(frozen) if (res is not None and frozen.exists()) else None
+    cmp = mc.compare(snap, SimpleNamespace(**out["sim"]), model=model)
+    return cmp, str(snap["fetched_utc"].iloc[0]), model is not None, res
+
+
+@st.cache_data(show_spinner=False)
 def _scored(season: int, stamp: float) -> list[dict]:
     from cfp.scoring import scored_releases
     return [e for e in scored_releases(season) if e["status"] == "scored"]
@@ -220,7 +237,7 @@ kpi(k[4], "Simulated seasons", f"{sim.n_sims:,}", "rest of season played out")
 st.write("")
 
 FAN = next(iter(out.get("fan") or {}), None)
-tabs = st.tabs(["Rankings", "Bracket", "Playoff odds", "Teams", "What-if", "Report card", "Track record"] + ([FAN] if FAN else []))
+tabs = st.tabs(["Rankings", "Bracket", "Playoff odds", "Teams", "What-if", "Report card", "Track record", "Model vs markets"] + ([FAN] if FAN else []))
 
 # ----------------------------------------------------------------------------- rankings
 with tabs[0]:
@@ -736,9 +753,84 @@ The committee is thirteen people, so no model can be exact. Every number here co
     st.caption("Data: ESPN public feeds. Team logos are loaded from ESPN and belong to their respective schools. Not affiliated with the College Football Playoff.")
 
 
+
+# ----------------------------------------------------------------------------- model vs markets
+with tabs[7]:
+    cmp, fetched, frozen, res = _market_view(S.season, STAMP)
+    section("The model against the prediction markets",
+            "Same questions, two answers. The model never sees these prices: they are here to compare, and to see who was closer once the field is announced.")
+    if cmp is None:
+        st.info("No market snapshot saved yet. Run `cfp markets` to fetch one.")
+    else:
+        when_ = pd.Timestamp(fetched, tz="UTC").tz_convert("America/New_York").strftime("%b %-d, %-I:%M %p ET")
+        st.markdown(f'<div class="note">Market prices: Kalshi, fetched {when_}. Market chance = midpoint of the best bid and ask; a contract nobody '
+                    "will buy even at 1 cent counts as 0, and a question whose prices add up to more than can happen is scaled down to remove the "
+                    "exchange's margin. Model chance = share of 10,000 simulated committee rankings. For comparison only, not betting advice.</div>",
+                    unsafe_allow_html=True)
+        if res is not None:
+            from cfp import markets_compare as mc
+            sc = mc.score(cmp, res)
+            section("Who was closer", "Brier score: the average squared gap between the stated chance and what happened (0 is perfect, lower is better). "
+                                      + ("Both sides as they stood before the Selection Day show." if frozen else ""))
+            st.dataframe(sc.round(4), hide_index=True, use_container_width=True)
+            if len(sc):
+                ex = sc.iloc[0]
+                better = "the model" if ex["Model Brier"] < ex["Market Brier"] else "the markets"
+                st.markdown(f"**On exact seeds, {better} came out ahead.**")
+        sd = cmp[cmp.market.str.startswith("seed_")].copy()
+        sd["k"] = sd.market.str[5:].astype(int)
+        proj = {k + 1: S.names[t_] for k, t_ in enumerate(fld.seeds)} if fld and len(fld.seeds) == 12 else {}
+        rows_ = []
+        for k_ in range(1, 13):
+            g_ = sd[sd.k == k_]
+            if g_.empty:
+                continue
+            mf, md = g_.loc[g_.p.idxmax()], g_.loc[g_.model.idxmax()]
+            rows_.append({"Seed": k_, "Markets' pick": mf.team, "Markets": mf.p * 100,
+                          "Bid–ask": f"{mf.bid * 100:.0f}–{mf.ask * 100:.0f}¢" if pd.notna(mf.bid) else "",
+                          "Model's chance for that team": mf.model * 100, "Model's pick": md.team, "Model": md.model * 100,
+                          "Projected bracket": proj.get(k_, ""), "Agree": "✓" if mf.team == md.team else "✗"})
+        seeds_df = pd.DataFrame(rows_)
+        agree = int((seeds_df["Agree"] == "✓").sum()) if len(seeds_df) else 0
+        fm = cmp[cmp.market == "field"]
+        mk12 = set(fm.sort_values("p", ascending=False).team.head(12)); md12 = set(fm.sort_values("model", ascending=False).team.head(12))
+        big = cmp.reindex(cmp["diff"].abs().sort_values(ascending=False).index).iloc[0]
+        c_ = st.columns(4)
+        kpi(c_[0], "Same 12-team field", f"{len(mk12 & md12)} of 12", "teams both sides favor")
+        kpi(c_[1], "Same pick for each seed", f"{agree} of {len(seeds_df)}", "seeds where both favor one team")
+        kpi(c_[2], "Biggest disagreement", big.team, f"{big.question}: market {pct(big.p)}, model {pct(big.model)}", big.team)
+        kpi(c_[3], "Title favorite", cmp[cmp.market == "champion"].sort_values("p", ascending=False).team.iloc[0],
+            "markets and model" if cmp[cmp.market == "champion"].sort_values("p").team.iloc[-1] == cmp[cmp.market == "champion"].sort_values("model").team.iloc[-1]
+            else "markets' favorite")
+        section("Seed by seed", "Who each side expects in every slot. \"Projected bracket\" is the model's single most likely ranking, shown on the Bracket tab.")
+        prog = lambda: st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100)   # noqa: E731
+        st.dataframe(seeds_df, hide_index=True, use_container_width=True, height=38 * len(seeds_df) + 40,
+                     column_config={"Markets": prog(), "Model": prog(), "Model's chance for that team": prog()})
+        a_, b_ = st.columns([3, 2])
+        with a_:
+            section("Biggest disagreements", "Points of difference between the model and the markets on the same question.")
+            dd = cmp.reindex(cmp["diff"].abs().sort_values(ascending=False).index).head(14)
+            st.dataframe(pd.DataFrame({" ": [logo(t_) for t_ in dd.team], "Question": dd.question, "Team": dd.team,
+                                       "Markets": dd.p * 100, "Model": dd.model * 100,
+                                       "Model minus markets": dd["diff"] * 100,
+                                       "Bid–ask": [f"{b1 * 100:.0f}–{a1 * 100:.0f}¢" if pd.notna(b1) else "no market" for b1, a1 in zip(dd.bid, dd.ask)]}),
+                         hide_index=True, use_container_width=True, height=38 * len(dd) + 40,
+                         column_config={" ": st.column_config.ImageColumn(width="small"), "Markets": prog(), "Model": prog(),
+                                        "Model minus markets": st.column_config.NumberColumn(format="%+.0f pts")})
+        with b_:
+            for q_, lab_ in (("field", "Make the playoff"), ("bye", "First-round bye"), ("champion", "Win the national title")):
+                section(lab_)
+                x_ = cmp[cmp.market == q_].sort_values("p", ascending=False)
+                x_ = x_[(x_.p >= 0.02) | (x_.model >= 0.02)].head(14 if q_ == "field" else 8)
+                st.dataframe(pd.DataFrame({"Team": x_.team, "Markets": x_.p * 100, "Model": x_.model * 100}), hide_index=True,
+                             use_container_width=True, height=36 * len(x_) + 40, column_config={"Markets": prog(), "Model": prog()})
+        st.caption("Thin markets (a wide bid–ask range, or a team nobody is bidding on) say less than their price suggests. "
+                   + ("After the committee's announcement this tab scores both sides automatically, using what each said before the show."
+                      if res is None else ""))
+
 # ----------------------------------------------------------------------------- fan page
 if FAN:
-    with tabs[7]:
+    with tabs[8]:
         F = out["fan"][FAN]
         ti = IDX[FAN]
         raw = pred.rel.raw.iloc[ti]
