@@ -2,7 +2,7 @@
 
 Each prediction below was stored before the committee released that ranking, then scored against it. The AP poll is the one that was current when the prediction was made. A team a source did not list counts as rank 31.
 
-Season to date: 4 scored release(s), mean absolute error 1.20 (AP poll 1.88).
+Season to date: 5 scored release(s), mean absolute error 1.10 (AP poll 1.85).
 
 ## Release 1 (2026-11-03)
 
@@ -206,3 +206,50 @@ Biggest misses:
 - Wisconsin (8-4): actual 25, predicted NR, 6 too low (AP NR, previous committee rank NR; beat Minnesota 28-5).
 - Oregon (8-4): actual 17, predicted 20, 3 too low (AP 21, previous committee rank 12; lost to Washington 27-33).
 - Washington (8-4): actual 22, predicted 19, 3 too high (AP 19, previous committee rank 24; beat Oregon 33-27 (away)).
+
+## Release 6 (2026-12-06)
+
+Prediction made 2026-12-06 05:13 UTC; AP poll dated 2026-11-29.
+
+| | Model | AP poll |
+|---|---|---|
+| Mean absolute error (places) | 0.72 | 1.72 |
+| Within one spot | 84% | 52% |
+| Within two spots | 96% | 68% |
+| Top 4 | 3/4 | 3/4 |
+| Top 12 | 12/12 | 12/12 |
+| Closer on (teams) | 13 | 4 |
+
+Last week's committee ranking left unchanged: 0.56. The model's stated 80% range held the actual rank for 92% of teams.
+
+| Team | Actual | Model | Error | AP | AP error | That week |
+|---|---|---|---|---|---|---|
+| Georgia | 1 | 1 | +0 | 1 | +0 | beat Texas 34-17 |
+| Utah | 2 | 2 | +0 | 2 | +0 | beat Texas Tech 34-33 |
+| Notre Dame | 3 | 3 | +0 | 3 | +0 | did not play |
+| Wake Forest | 4 | 5 | +1 | 7 | +3 | beat Miami 34-31 |
+| Texas | 5 | 6 | +1 | 5 | +0 | lost to Georgia 17-34 |
+| Tennessee | 6 | 4 | -2 | 6 | +0 | did not play |
+| Miami | 7 | 7 | +0 | 4 | -3 | lost to Wake Forest 31-34 |
+| BYU | 8 | 8 | +0 | 9 | +1 | did not play |
+| Indiana | 9 | 9 | +0 | 10 | +1 | beat UCLA 31-21 |
+| Texas Tech | 10 | 10 | +0 | 8 | -2 | lost to Utah 33-34 |
+| Iowa | 11 | 11 | +0 | 11 | +0 | did not play |
+| USC | 12 | 12 | +0 | 12 | +0 | did not play |
+| Alabama | 13 | 13 | +0 | 13 | +0 | did not play |
+| Oklahoma | 14 | 14 | +0 | 17 | +3 | did not play |
+| UCLA | 15 | 16 | +1 | 15 | +0 | lost to Indiana 21-31 |
+| Arizona | 16 | 15 | -1 | 14 | -2 | did not play |
+| Oregon | 17 | 21 | +4 | 21 | +4 | did not play |
+| Houston | 18 | 17 | -1 | 16 | -2 | did not play |
+| Florida | 19 | 18 | -1 | 18 | -1 | did not play |
+| Ohio State | 20 | 19 | -1 | 20 | +0 | did not play |
+| Ole Miss | 21 | 22 | +1 | 24 | +3 | did not play |
+| Washington | 22 | 20 | -2 | 19 | -3 | did not play |
+| Auburn | 23 | 23 | +0 | 25 | +2 | did not play |
+| Kentucky | 24 | 24 | +0 | NR | +7 | did not play |
+| Wisconsin | 25 | 27 | +2 | NR | +6 | did not play |
+
+Biggest misses:
+
+- Oregon (8-4): actual 17, predicted 21, 4 too low (AP 21, previous committee rank 17; did not play).

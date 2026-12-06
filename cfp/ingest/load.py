@@ -57,7 +57,11 @@ def unify_games(eg: pd.DataFrame, mem: pd.DataFrame, cg: pd.DataFrame | None,
         keep = ["game_id", "homeId", "awayId", "homePoints", "awayPoints", "homePregameElo", "awayPregameElo",
                 "homePostgameWinProbability", "awayPostgameWinProbability", "excitementIndex",
                 "neutralSite", "conferenceGame", "completed"]
-        c = c[[k for k in keep if k in c.columns]]
+        c = c[[k for k in keep if k in c.columns]].copy()
+        # bowl games not yet played come back with null scores, which turns the whole column into objects
+        for col in c.columns:
+            if col not in ("game_id", "neutralSite", "conferenceGame", "completed"):
+                c[col] = pd.to_numeric(c[col], errors="coerce")
         g = g.merge(c, on="game_id", how="left", suffixes=("", "_cfbd"))
         # CFBD sometimes lists the two teams of a neutral-site game the other way round from ESPN.
         # ESPN's home/away is canonical here, so flip CFBD's home/away fields for those games.
